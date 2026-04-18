@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} - 简历定制系统{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h3 class="mb-1">{{ job.title }}</h3>
+                            <p class="text-muted mb-0">
+                                <i class="bi bi-building"></i> {{ job.company }}
+                            </p>
+                        </div>
+                        <span class="badge bg-primary fs-6">{{ job.job_type }}</span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        {% if job.salary %}
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body py-2">
+                                    <small class="text-muted">薪资范围</small>
+                                    <p class="text-primary fw-bold mb-0">{{ job.salary }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if job.location %}
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body py-2">
+                                    <small class="text-muted">工作地点</small>
+                                    <p class="fw-bold mb-0"><i class="bi bi-geo-alt"></i> {{ job.location }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4">
+                            <div class="card bg-light border-0">
+                                <div class="card-body py-2">
+                                    <small class="text-muted">发布时间</small>
+                                    <p class="fw-bold mb-0">{{ job.created_at.strftime('%Y-%m-%d') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if job.keywords %}
+                    <div class="mb-4">
+                        <h6>关键词</h6>
+                        {% for keyword in job.keywords.split(',') %}
+                        <span class="badge bg-light text-dark me-1 mb-1">{{ keyword.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-file-text"></i> 职位描述</h5>
+                </div>
+                <div class="card-body">
+                    <p style="white-space: pre-line;">{{ job.description }}</p>
+                </div>
+            </div>
+
+            {% if job.requirements %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle"></i> 任职要求</h5>
+                </div>
+                <div class="card-body">
+                    <p style="white-space: pre-line;">{{ job.requirements }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm sticky-top" style="top: 80px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">联系方式</h5>
+                    {% if job.contact_email %}
+                    <p class="mb-2">
+                        <i class="bi bi-envelope text-primary"></i>
+                        <a href="mailto:{{ job.contact_email }}">{{ job.contact_email }}</a>
+                    </p>
+                    {% else %}
+                    <p class="text-muted mb-0">暂无联系方式</p>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="d-grid gap-2">
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('resumes') }}" class="btn btn-primary">
+                            <i class="bi bi-file-earmark-text"></i> 用我的简历投递
+                        </a>
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-plus-circle"></i> 创建新简历
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录后投递
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-person-plus"></i> 免费注册
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            为这个职位准备一份专业简历？
+                        </small>
+                        <p class="mt-2">
+                            <a href="{{ url_for('index') }}" class="text-decoration-none">
+                                使用我们的简历定制系统 →
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h6 class="card-title mb-3"><i class="bi bi-info-circle"></i> 提示</h6>
+                    <ul class="list-unstyled small text-muted">
+                        <li class="mb-2">• 确保您的简历信息完整准确</li>
+                        <li class="mb-2">• 根据职位要求调整简历内容</li>
+                        <li class="mb-2">• 使用专业的简历模板</li>
+                        <li>• 导出PDF格式以便投递</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
