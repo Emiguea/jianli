@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}招聘信息 - 简历定制系统{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-briefcase"></i> 招聘信息</h2>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('post_job') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 发布职位
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('jobs') }}" class="row g-3">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" name="keyword" 
+                               placeholder="搜索职位、公司、关键词..." 
+                               value="{{ keyword if keyword else '' }}">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        搜索
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if pagination.items %}
+        <div class="row g-4">
+            {% for job in pagination.items %}
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">{{ job.title }}</h5>
+                            <span class="badge bg-primary">{{ job.job_type }}</span>
+                        </div>
+                        <p class="text-primary fw-bold mb-2">{{ job.salary if job.salary else '薪资面议' }}</p>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-building"></i> {{ job.company }}
+                            {% if job.location %}
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-geo-alt"></i> {{ job.location }}
+                            {% endif %}
+                        </p>
+                        <p class="card-text text-truncate">{{ job.description }}</p>
+                        {% if job.keywords %}
+                        <div class="mt-2">
+                            {% for keyword in job.keywords.split(',')[:4] %}
+                            <span class="badge bg-light text-dark me-1">{{ keyword.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="bi bi-clock"></i> 发布于 {{ job.created_at.strftime('%Y-%m-%d') }}
+                        </small>
+                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">
+                            查看详情 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('jobs', page=pagination.prev_num, keyword=keyword) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for page_num in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('jobs', page=page_num, keyword=keyword) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('jobs', page=pagination.next_num, keyword=keyword) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="card text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-search display-1 text-muted mb-3"></i>
+                <h5 class="card-title">暂无职位</h5>
+                <p class="card-text text-muted">
+                    {% if keyword %}
+                    没有找到与 "{{ keyword }}" 相关的职位，请尝试其他关键词。
+                    {% else %}
+                    暂无招聘信息。
+                    {% endif %}
+                </p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('post_job') }}" class="btn btn-primary mt-2">
+                    <i class="bi bi-plus-circle"></i> 发布第一个职位
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
