@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ resume.title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+        }
+        .resume-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #fff;
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4a90e2;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .header .title {
+            font-size: 16px;
+            color: #4a90e2;
+            margin-bottom: 10px;
+        }
+        .header .contact {
+            font-size: 12px;
+            color: #666;
+        }
+        .header .contact span {
+            margin: 0 8px;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 16px;
+            color: #2c3e50;
+            border-left: 4px solid #4a90e2;
+            padding-left: 10px;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .item {
+            margin-bottom: 12px;
+        }
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
+        .item-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .item-subtitle {
+            font-size: 12px;
+            color: #4a90e2;
+        }
+        .item-date {
+            font-size: 11px;
+            color: #888;
+        }
+        .item-content {
+            color: #555;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .skill-tag {
+            background: #e8f4f8;
+            color: #4a90e2;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+        .summary {
+            color: #555;
+            line-height: 1.6;
+            text-align: justify;
+        }
+        @media print {
+            body {
+                background: #fff;
+            }
+            .resume-container {
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        @media screen {
+            body {
+                background: #f5f7fa;
+            }
+            .resume-container {
+                margin: 20px auto;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    {% if is_preview %}
+    <div class="no-print" style="position: fixed; top: 10px; right: 10px; z-index: 1000;">
+        <a href="{{ url_for('edit_resume', resume_id=resume.id) }}" 
+           style="background: #4a90e2; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; margin-right: 10px;">
+            编辑简历
+        </a>
+        <a href="{{ url_for('export_resume', resume_id=resume.id) }}" 
+           style="background: #28a745; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">
+            导出PDF
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="resume-container">
+        <div class="header">
+            <h1>{{ personal_info.get('name', '姓名') }}</h1>
+            {% if personal_info.get('title') %}
+            <div class="title">{{ personal_info.get('title') }}</div>
+            {% endif %}
+            <div class="contact">
+                {% if personal_info.get('phone') %}
+                <span><i>📞</i> {{ personal_info.get('phone') }}</span>
+                {% endif %}
+                {% if personal_info.get('email') %}
+                <span><i>📧</i> {{ personal_info.get('email') }}</span>
+                {% endif %}
+                {% if personal_info.get('address') %}
+                <span><i>📍</i> {{ personal_info.get('address') }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if personal_info.get('summary') %}
+        <div class="section">
+            <div class="section-title">个人简介</div>
+            <p class="summary">{{ personal_info.get('summary') }}</p>
+        </div>
+        {% endif %}
+
+        {% if skills %}
+        <div class="section">
+            <div class="section-title">技能特长</div>
+            <div class="skills-list">
+                {% for skill in skills %}
+                <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if experience %}
+        <div class="section">
+            <div class="section-title">工作经历</div>
+            {% for exp in experience %}
+            <div class="item">
+                <div class="item-header">
+                    <div>
+                        <span class="item-title">{{ exp.get('company', '公司名称') }}</span>
+                        <span class="item-subtitle"> | {{ exp.get('title', '职位') }}</span>
+                    </div>
+                    <span class="item-date">
+                        {{ exp.get('start_date', '') }} - {{ exp.get('end_date', '至今') }}
+                    </span>
+                </div>
+                {% if exp.get('description') %}
+                <div class="item-content">{{ exp.get('description') | replace('\n', '<br>') }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if projects %}
+        <div class="section">
+            <div class="section-title">项目经验</div>
+            {% for proj in projects %}
+            <div class="item">
+                <div class="item-header">
+                    <div>
+                        <span class="item-title">{{ proj.get('name', '项目名称') }}</span>
+                        {% if proj.get('role') %}
+                        <span class="item-subtitle"> | {{ proj.get('role') }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="item-date">
+                        {{ proj.get('start_date', '') }} - {{ proj.get('end_date', '至今') }}
+                    </span>
+                </div>
+                {% if proj.get('description') %}
+                <div class="item-content">{{ proj.get('description') | replace('\n', '<br>') }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if education %}
+        <div class="section">
+            <div class="section-title">教育经历</div>
+            {% for edu in education %}
+            <div class="item">
+                <div class="item-header">
+                    <div>
+                        <span class="item-title">{{ edu.get('school', '学校名称') }}</span>
+                        {% if edu.get('major') %}
+                        <span class="item-subtitle"> | {{ edu.get('major') }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="item-date">
+                        {{ edu.get('start_date', '') }} - {{ edu.get('end_date', '') }}
+                    </span>
+                </div>
+                {% if edu.get('degree') %}
+                <div class="item-subtitle">{{ edu.get('degree') }}</div>
+                {% endif %}
+                {% if edu.get('description') %}
+                <div class="item-content">{{ edu.get('description') | replace('\n', '<br>') }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if certifications %}
+        <div class="section">
+            <div class="section-title">证书认证</div>
+            {% for cert in certifications %}
+            <div class="item">
+                <div class="item-header">
+                    <span class="item-title">{{ cert.get('name', '证书名称') }}</span>
+                    <span class="item-date">
+                        {{ cert.get('date', '') }}
+                    </span>
+                </div>
+                {% if cert.get('issuer') %}
+                <div class="item-subtitle">颁发机构：{{ cert.get('issuer') }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if languages %}
+        <div class="section">
+            <div class="section-title">语言能力</div>
+            <div class="skills-list">
+                {% for lang in languages %}
+                <span class="skill-tag">{{ lang.get('name', '') }} - {{ lang.get('level', '') }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

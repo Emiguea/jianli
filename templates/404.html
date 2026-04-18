@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}页面不存在 - 简历定制系统{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="display-1 text-muted mb-4">
+                <i class="bi bi-emoji-frown"></i>
+            </div>
+            <h1 class="display-4 text-muted">404</h1>
+            <h3 class="mb-4">页面不存在</h3>
+            <p class="text-muted mb-5">
+                抱歉，您访问的页面不存在。<br>
+                可能是链接有误或页面已被删除。
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                    <i class="bi bi-house"></i> 返回首页
+                </a>
+                <a href="{{ url_for('jobs') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-briefcase"></i> 浏览招聘
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
