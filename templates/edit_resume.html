@@ -4,337 +4,663 @@
 
 {% block extra_css %}
 <style>
-    .nav-tabs .nav-link.active {
-        font-weight: bold;
-        color: #667eea;
+    .edit-sidebar {
+        position: sticky;
+        top: 90px;
     }
-    .form-section {
-        background: #f8f9fa;
-        padding: 1.5rem;
+    
+    .edit-nav-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .edit-nav-header {
+        background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+        color: white;
+        padding: 1.25rem;
+    }
+    
+    .edit-nav-header h6 {
+        margin: 0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .edit-nav-body {
+        padding: 0.5rem;
+    }
+    
+    .edit-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
         border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        color: var(--gray-600);
+        text-decoration: none;
+        margin-bottom: 0.25rem;
+    }
+    
+    .edit-nav-item:hover {
+        background: var(--gray-100);
+        color: var(--gray-800);
+        text-decoration: none;
+    }
+    
+    .edit-nav-item.active {
+        background: var(--primary-50);
+        color: var(--primary-700);
+        font-weight: 500;
+    }
+    
+    .edit-nav-item i {
+        font-size: 1.1rem;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .edit-nav-item.primary i { color: var(--primary-500); }
+    .edit-nav-item.success i { color: var(--success-500); }
+    .edit-nav-item.warning i { color: var(--warning-500); }
+    .edit-nav-item.purple i { color: var(--purple-500); }
+    .edit-nav-item.danger i { color: var(--danger-500); }
+    .edit-nav-item.teal i { color: var(--teal-500); }
+    
+    .section-card {
+        background: white;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .section-header {
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .section-header.primary {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.05), rgba(14, 165, 233, 0.02));
+        border-left: 4px solid var(--primary-500);
+    }
+    
+    .section-header.success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(16, 185, 129, 0.02));
+        border-left: 4px solid var(--success-500);
+    }
+    
+    .section-header.warning {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.02));
+        border-left: 4px solid var(--warning-500);
+    }
+    
+    .section-header.purple {
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(139, 92, 246, 0.02));
+        border-left: 4px solid var(--purple-500);
+    }
+    
+    .section-header.teal {
+        background: linear-gradient(135deg, rgba(20, 184, 166, 0.05), rgba(20, 184, 166, 0.02));
+        border-left: 4px solid var(--teal-500);
+    }
+    
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 600;
+        font-size: 1.05rem;
+        margin: 0;
+    }
+    
+    .section-title i {
+        font-size: 1.25rem;
+    }
+    
+    .section-header.primary .section-title i { color: var(--primary-500); }
+    .section-header.success .section-title i { color: var(--success-500); }
+    .section-header.warning .section-title i { color: var(--warning-500); }
+    .section-header.purple .section-title i { color: var(--purple-500); }
+    .section-header.teal .section-title i { color: var(--teal-500); }
+    
+    .section-body {
+        padding: 1.5rem;
+    }
+    
+    .dynamic-item-wrapper {
+        background: var(--gray-50);
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+    
+    .dynamic-item-wrapper:hover {
+        border-color: var(--primary-300);
+        background: var(--primary-50);
+    }
+    
+    .dynamic-item-wrapper .remove-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger-500);
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+    
+    .dynamic-item-wrapper .remove-btn:hover {
+        background: var(--danger-500);
+        color: white;
+    }
+    
+    .add-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .add-btn.primary {
+        background: var(--primary-50);
+        color: var(--primary-600);
+        border: 1px dashed var(--primary-300);
+    }
+    
+    .add-btn.primary:hover {
+        background: var(--primary-100);
+        border-color: var(--primary-400);
+    }
+    
+    .add-btn.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success-600);
+        border: 1px dashed var(--success-300);
+    }
+    
+    .add-btn.success:hover {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--success-400);
+    }
+    
+    .add-btn.purple {
+        background: rgba(139, 92, 246, 0.1);
+        color: var(--purple-600);
+        border: 1px dashed var(--purple-300);
+    }
+    
+    .add-btn.purple:hover {
+        background: rgba(139, 92, 246, 0.15);
+        border-color: var(--purple-400);
+    }
+    
+    .action-bar {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        border-top: 1px solid var(--gray-200);
+        padding: 1rem 0;
+        margin-top: 2rem;
+        z-index: 100;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+    }
+    
+    .page-header-edit {
+        background: white;
+        border-bottom: 1px solid var(--gray-200);
+        padding: 1.25rem 0;
         margin-bottom: 1.5rem;
     }
-    .dynamic-item {
-        background: white;
-        padding: 1.25rem;
-        border-radius: 8px;
-        margin-bottom: 1rem;
-        border: 1px solid #dee2e6;
-        position: relative;
+    
+    .page-header-edit h2 {
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
     }
-    .remove-item {
-        position: absolute;
-        top: 10px;
-        right: 10px;
+    
+    .page-header-edit h2 i {
+        color: var(--primary-500);
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .template-select-card {
+        background: var(--gray-50);
+        border-radius: 12px;
+        padding: 1rem;
+        border: 2px solid transparent;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .template-select-card:hover {
+        border-color: var(--primary-300);
+        background: var(--primary-50);
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.4rem;
+    }
+    
+    .form-control, .form-select {
+        border: 1.5px solid var(--gray-300);
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    
+    .tab-content > .tab-pane {
+        display: block;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-pencil-square"></i> 编辑简历</h2>
-        <div class="btn-group">
-            <a href="{{ url_for('preview_resume', resume_id=resume.id) }}" 
-               class="btn btn-info" target="_blank">
-                <i class="bi bi-eye"></i> 预览
-            </a>
-            <a href="{{ url_for('resumes') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> 返回列表
-            </a>
+<div class="page-header-edit">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>
+                <i class="bi bi-pencil-square"></i>
+                编辑简历
+                <small class="text-muted" style="font-size: 1rem; font-weight: 400;">- {{ resume.title }}</small>
+            </h2>
+            <div class="quick-actions">
+                <a href="{{ url_for('preview_resume', resume_id=resume.id) }}" 
+                   class="btn btn-info" target="_blank">
+                    <i class="bi bi-eye"></i> 预览
+                </a>
+                <a href="{{ url_for('resumes') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                </a>
+            </div>
         </div>
     </div>
+</div>
 
-    <form method="POST" id="resumeForm">
+<form method="POST" id="resumeForm">
+    <div class="container">
         <div class="row">
-            <div class="col-md-3 mb-4">
-                <div class="card sticky-top" style="top: 80px;">
-                    <div class="card-header bg-white">
-                        <h6 class="mb-0"><i class="bi bi-gear"></i> 基本设置</h6>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-3">
-                            <label for="title" class="form-label">简历标题</label>
-                            <input type="text" class="form-control" id="title" name="title" 
-                                   value="{{ resume.title }}" required>
+            <div class="col-lg-3 mb-4">
+                <div class="edit-sidebar">
+                    <div class="edit-nav-card">
+                        <div class="edit-nav-header">
+                            <h6><i class="bi bi-gear"></i> 简历设置</h6>
                         </div>
-                        <div class="mb-3">
-                            <label for="template_id" class="form-label">选择模板</label>
-                            <select class="form-select" id="template_id" name="template_id">
-                                {% for template in templates %}
-                                <option value="{{ template.id }}" {% if template.id == resume.template_id %}selected{% endif %}>
-                                    {{ template.name }}
-                                </option>
-                                {% endfor %}
-                            </select>
+                        <div class="edit-nav-body">
+                            <div class="mb-3 px-2">
+                                <label class="form-label small">简历标题</label>
+                                <input type="text" class="form-control form-control-sm" id="title" name="title" 
+                                       value="{{ resume.title }}" required>
+                            </div>
+                            <div class="mb-2 px-2">
+                                <label class="form-label small">选择模板</label>
+                                <select class="form-select form-select-sm" id="template_id" name="template_id">
+                                    {% for template in templates %}
+                                    <option value="{{ template.id }}" {% if template.id == resume.template_id %}selected{% endif %}>
+                                        {{ template.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="edit-nav-card mt-3">
+                        <div class="edit-nav-header" style="background: linear-gradient(135deg, var(--success-500), var(--success-600));">
+                            <h6><i class="bi bi-list-ul"></i> 内容导航</h6>
+                        </div>
+                        <div class="edit-nav-body">
+                            <a href="#section-personal" class="edit-nav-item active primary">
+                                <i class="bi bi-person"></i>
+                                <span>个人信息</span>
+                            </a>
+                            <a href="#section-education" class="edit-nav-item success">
+                                <i class="bi bi-mortarboard"></i>
+                                <span>教育经历</span>
+                            </a>
+                            <a href="#section-experience" class="edit-nav-item warning">
+                                <i class="bi bi-briefcase"></i>
+                                <span>工作经历</span>
+                            </a>
+                            <a href="#section-skills" class="edit-nav-item purple">
+                                <i class="bi bi-star"></i>
+                                <span>技能特长</span>
+                            </a>
+                            <a href="#section-projects" class="edit-nav-item teal">
+                                <i class="bi bi-folder"></i>
+                                <span>项目经验</span>
+                            </a>
+                            <a href="#section-more" class="edit-nav-item">
+                                <i class="bi bi-three-dots"></i>
+                                <span>更多信息</span>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-9">
-                <ul class="nav nav-tabs mb-4" id="resumeTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#personal">
-                            <i class="bi bi-person"></i> 个人信息
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#education">
-                            <i class="bi bi-mortarboard"></i> 教育经历
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#experience">
-                            <i class="bi bi-briefcase"></i> 工作经历
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#skills">
-                            <i class="bi bi-star"></i> 技能特长
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#projects">
-                            <i class="bi bi-folder"></i> 项目经验
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#more">
-                            <i class="bi bi-three-dots"></i> 更多
-                        </button>
-                    </li>
-                </ul>
-
-                <div class="tab-content" id="resumeTabsContent">
-                    <div class="tab-pane fade show active" id="personal">
-                        <div class="form-section">
-                            <h5 class="mb-3"><i class="bi bi-person-badge"></i> 基本信息</h5>
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">姓名</label>
-                                    <input type="text" class="form-control" name="name" 
-                                           value="{{ personal_info.get('name', '') }}">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">求职意向</label>
-                                    <input type="text" class="form-control" name="job_title" 
-                                           value="{{ personal_info.get('title', '') }}" placeholder="例如：软件工程师">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">手机号码</label>
-                                    <input type="tel" class="form-control" name="phone" 
-                                           value="{{ personal_info.get('phone', '') }}">
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">电子邮箱</label>
-                                    <input type="email" class="form-control" name="contact_email" 
-                                           value="{{ personal_info.get('email', '') }}">
-                                </div>
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">所在地区</label>
-                                    <input type="text" class="form-control" name="address" 
-                                           value="{{ personal_info.get('address', '') }}" placeholder="例如：北京市朝阳区">
-                                </div>
-                                <div class="col-12 mb-3">
-                                    <label class="form-label">个人简介</label>
-                                    <textarea class="form-control" name="summary" rows="4" 
-                                              placeholder="简要介绍您的职业背景和优势...">{{ personal_info.get('summary', '') }}</textarea>
-                                </div>
+            <div class="col-lg-9">
+                <div id="section-personal" class="section-card">
+                    <div class="section-header primary">
+                        <h5 class="section-title">
+                            <i class="bi bi-person-badge"></i>
+                            个人信息
+                        </h5>
+                        <span class="badge bg-badge-primary">必填</span>
+                    </div>
+                    <div class="section-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">姓名</label>
+                                <input type="text" class="form-control" name="name" 
+                                       value="{{ personal_info.get('name', '') }}" 
+                                       placeholder="请输入您的姓名">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">求职意向</label>
+                                <input type="text" class="form-control" name="job_title" 
+                                       value="{{ personal_info.get('title', '') }}" 
+                                       placeholder="例如：高级软件工程师">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">手机号码</label>
+                                <input type="tel" class="form-control" name="phone" 
+                                       value="{{ personal_info.get('phone', '') }}" 
+                                       placeholder="请输入手机号码">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">电子邮箱</label>
+                                <input type="email" class="form-control" name="contact_email" 
+                                       value="{{ personal_info.get('email', '') }}" 
+                                       placeholder="请输入邮箱地址">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">所在地区</label>
+                                <input type="text" class="form-control" name="address" 
+                                       value="{{ personal_info.get('address', '') }}" 
+                                       placeholder="例如：北京市朝阳区">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">个人简介</label>
+                                <textarea class="form-control" name="summary" rows="4" 
+                                          placeholder="简要介绍您的职业背景、核心优势和职业目标...">{{ personal_info.get('summary', '') }}</textarea>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="tab-pane fade" id="education">
-                        <div class="form-section">
-                            <div class="form-section-header">
-                                <h5 class="mb-0"><i class="bi bi-mortarboard"></i> 教育经历</h5>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="addEducation()">
-                                    <i class="bi bi-plus"></i> 添加
+                <div id="section-education" class="section-card">
+                    <div class="section-header success">
+                        <h5 class="section-title">
+                            <i class="bi bi-mortarboard"></i>
+                            教育经历
+                        </h5>
+                        <button type="button" class="btn btn-sm add-btn success" onclick="addEducation()">
+                            <i class="bi bi-plus"></i> 添加教育经历
+                        </button>
+                    </div>
+                    <div class="section-body">
+                        <div id="educationList">
+                            {% for edu in education %}
+                            <div class="dynamic-item-wrapper">
+                                <button type="button" class="remove-btn" onclick="removeItem(this)">
+                                    <i class="bi bi-x"></i>
                                 </button>
-                            </div>
-                            <div id="educationList">
-                                {% for edu in education %}
-                                <div class="dynamic-item">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" 
-                                            onclick="removeItem(this)">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">学校名称</label>
-                                            <input type="text" class="form-control" name="edu_school[]" 
-                                                   value="{{ edu.get('school', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">学历</label>
-                                            <select class="form-select" name="edu_degree[]">
-                                                <option value="">请选择</option>
-                                                <option value="大专" {% if edu.get('degree') == '大专' %}selected{% endif %}>大专</option>
-                                                <option value="本科" {% if edu.get('degree') == '本科' %}selected{% endif %}>本科</option>
-                                                <option value="硕士" {% if edu.get('degree') == '硕士' %}selected{% endif %}>硕士</option>
-                                                <option value="博士" {% if edu.get('degree') == '博士' %}selected{% endif %}>博士</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-4 mb-2">
-                                            <label class="form-label">专业</label>
-                                            <input type="text" class="form-control" name="edu_major[]" 
-                                                   value="{{ edu.get('major', '') }}">
-                                        </div>
-                                        <div class="col-md-4 mb-2">
-                                            <label class="form-label">开始时间</label>
-                                            <input type="month" class="form-control" name="edu_start[]" 
-                                                   value="{{ edu.get('start_date', '') }}">
-                                        </div>
-                                        <div class="col-md-4 mb-2">
-                                            <label class="form-label">结束时间</label>
-                                            <input type="month" class="form-control" name="edu_end[]" 
-                                                   value="{{ edu.get('end_date', '') }}">
-                                        </div>
-                                        <div class="col-12 mb-2">
-                                            <label class="form-label">描述</label>
-                                            <textarea class="form-control" name="edu_desc[]" rows="2">{{ edu.get('description', '') }}</textarea>
-                                        </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">学校名称</label>
+                                        <input type="text" class="form-control" name="edu_school[]" 
+                                               value="{{ edu.get('school', '') }}" 
+                                               placeholder="请输入学校名称">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">学历</label>
+                                        <select class="form-select" name="edu_degree[]">
+                                            <option value="">请选择</option>
+                                            <option value="大专" {% if edu.get('degree') == '大专' %}selected{% endif %}>大专</option>
+                                            <option value="本科" {% if edu.get('degree') == '本科' %}selected{% endif %}>本科</option>
+                                            <option value="硕士" {% if edu.get('degree') == '硕士' %}selected{% endif %}>硕士</option>
+                                            <option value="博士" {% if edu.get('degree') == '博士' %}selected{% endif %}>博士</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">专业</label>
+                                        <input type="text" class="form-control" name="edu_major[]" 
+                                               value="{{ edu.get('major', '') }}" 
+                                               placeholder="请输入专业名称">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">开始时间</label>
+                                        <input type="month" class="form-control" name="edu_start[]" 
+                                               value="{{ edu.get('start_date', '') }}">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">结束时间</label>
+                                        <input type="month" class="form-control" name="edu_end[]" 
+                                               value="{{ edu.get('end_date', '') }}">
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label">在校经历/描述</label>
+                                        <textarea class="form-control" name="edu_desc[]" rows="3" 
+                                                  placeholder="描述在校期间的学习经历、获得荣誉、参与项目等...">{{ edu.get('description', '') }}</textarea>
                                     </div>
                                 </div>
-                                {% endfor %}
                             </div>
+                            {% endfor %}
                         </div>
+                        {% if not education %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-mortarboard display-4 mb-2"></i>
+                            <p>暂无教育经历，点击上方按钮添加</p>
+                        </div>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="tab-pane fade" id="experience">
-                        <div class="form-section">
-                            <div class="form-section-header">
-                                <h5 class="mb-0"><i class="bi bi-briefcase"></i> 工作经历</h5>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="addExperience()">
-                                    <i class="bi bi-plus"></i> 添加
+                <div id="section-experience" class="section-card">
+                    <div class="section-header warning">
+                        <h5 class="section-title">
+                            <i class="bi bi-briefcase"></i>
+                            工作经历
+                        </h5>
+                        <button type="button" class="btn btn-sm add-btn primary" onclick="addExperience()">
+                            <i class="bi bi-plus"></i> 添加工作经历
+                        </button>
+                    </div>
+                    <div class="section-body">
+                        <div id="experienceList">
+                            {% for exp in experience %}
+                            <div class="dynamic-item-wrapper">
+                                <button type="button" class="remove-btn" onclick="removeItem(this)">
+                                    <i class="bi bi-x"></i>
                                 </button>
-                            </div>
-                            <div id="experienceList">
-                                {% for exp in experience %}
-                                <div class="dynamic-item">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" 
-                                            onclick="removeItem(this)">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">公司名称</label>
-                                            <input type="text" class="form-control" name="exp_company[]" 
-                                                   value="{{ exp.get('company', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">职位</label>
-                                            <input type="text" class="form-control" name="exp_title[]" 
-                                                   value="{{ exp.get('title', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">开始时间</label>
-                                            <input type="month" class="form-control" name="exp_start[]" 
-                                                   value="{{ exp.get('start_date', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">结束时间</label>
-                                            <input type="month" class="form-control" name="exp_end[]" 
-                                                   value="{{ exp.get('end_date', '') }}">
-                                        </div>
-                                        <div class="col-12 mb-2">
-                                            <label class="form-label">工作描述</label>
-                                            <textarea class="form-control" name="exp_desc[]" rows="4">{{ exp.get('description', '') }}</textarea>
-                                        </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">公司名称</label>
+                                        <input type="text" class="form-control" name="exp_company[]" 
+                                               value="{{ exp.get('company', '') }}" 
+                                               placeholder="请输入公司名称">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">职位</label>
+                                        <input type="text" class="form-control" name="exp_title[]" 
+                                               value="{{ exp.get('title', '') }}" 
+                                               placeholder="请输入职位名称">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">开始时间</label>
+                                        <input type="month" class="form-control" name="exp_start[]" 
+                                               value="{{ exp.get('start_date', '') }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">结束时间</label>
+                                        <input type="month" class="form-control" name="exp_end[]" 
+                                               value="{{ exp.get('end_date', '') }}">
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label">工作描述</label>
+                                        <textarea class="form-control" name="exp_desc[]" rows="4" 
+                                                  placeholder="描述您的工作职责、项目经验、业绩成果等...">{{ exp.get('description', '') }}</textarea>
                                     </div>
                                 </div>
-                                {% endfor %}
                             </div>
+                            {% endfor %}
+                        </div>
+                        {% if not experience %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-briefcase display-4 mb-2"></i>
+                            <p>暂无工作经历，点击上方按钮添加</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="section-skills" class="section-card">
+                    <div class="section-header purple">
+                        <h5 class="section-title">
+                            <i class="bi bi-star"></i>
+                            技能特长
+                        </h5>
+                    </div>
+                    <div class="section-body">
+                        <div class="mb-3">
+                            <label class="form-label">技能列表</label>
+                            <textarea class="form-control" name="skills" rows="3" 
+                                      placeholder="请输入您掌握的技能，用英文逗号分隔&#10;例如：Python, JavaScript, HTML, CSS, MySQL, Git">{{ skills|join(', ') }}</textarea>
+                            <div class="form-text">提示：输入技能名称，用英文逗号分隔，便于简历排版</div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="tab-pane fade" id="skills">
-                        <div class="form-section">
-                            <h5 class="mb-3"><i class="bi bi-star"></i> 技能特长</h5>
-                            <div class="mb-3">
-                                <label class="form-label">技能列表（用逗号分隔）</label>
-                                <textarea class="form-control" name="skills" rows="3" 
-                                          placeholder="例如：Python, JavaScript, HTML, CSS, MySQL">{{ skills|join(', ') }}</textarea>
-                                <div class="form-text">输入您掌握的技能，用英文逗号分隔</div>
-                            </div>
-                        </div>
+                <div id="section-projects" class="section-card">
+                    <div class="section-header teal">
+                        <h5 class="section-title">
+                            <i class="bi bi-folder"></i>
+                            项目经验
+                        </h5>
+                        <button type="button" class="btn btn-sm add-btn purple" onclick="addProject()">
+                            <i class="bi bi-plus"></i> 添加项目经验
+                        </button>
                     </div>
-
-                    <div class="tab-pane fade" id="projects">
-                        <div class="form-section">
-                            <div class="form-section-header">
-                                <h5 class="mb-0"><i class="bi bi-folder"></i> 项目经验</h5>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="addProject()">
-                                    <i class="bi bi-plus"></i> 添加
+                    <div class="section-body">
+                        <div id="projectsList">
+                            {% for proj in projects %}
+                            <div class="dynamic-item-wrapper">
+                                <button type="button" class="remove-btn" onclick="removeItem(this)">
+                                    <i class="bi bi-x"></i>
                                 </button>
-                            </div>
-                            <div id="projectsList">
-                                {% for proj in projects %}
-                                <div class="dynamic-item">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" 
-                                            onclick="removeItem(this)">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                    <div class="row">
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">项目名称</label>
-                                            <input type="text" class="form-control" name="proj_name[]" 
-                                                   value="{{ proj.get('name', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">担任角色</label>
-                                            <input type="text" class="form-control" name="proj_role[]" 
-                                                   value="{{ proj.get('role', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">开始时间</label>
-                                            <input type="month" class="form-control" name="proj_start[]" 
-                                                   value="{{ proj.get('start_date', '') }}">
-                                        </div>
-                                        <div class="col-md-6 mb-2">
-                                            <label class="form-label">结束时间</label>
-                                            <input type="month" class="form-control" name="proj_end[]" 
-                                                   value="{{ proj.get('end_date', '') }}">
-                                        </div>
-                                        <div class="col-12 mb-2">
-                                            <label class="form-label">项目描述</label>
-                                            <textarea class="form-control" name="proj_desc[]" rows="4">{{ proj.get('description', '') }}</textarea>
-                                        </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">项目名称</label>
+                                        <input type="text" class="form-control" name="proj_name[]" 
+                                               value="{{ proj.get('name', '') }}" 
+                                               placeholder="请输入项目名称">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">担任角色</label>
+                                        <input type="text" class="form-control" name="proj_role[]" 
+                                               value="{{ proj.get('role', '') }}" 
+                                               placeholder="例如：项目负责人、核心开发">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">开始时间</label>
+                                        <input type="month" class="form-control" name="proj_start[]" 
+                                               value="{{ proj.get('start_date', '') }}">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">结束时间</label>
+                                        <input type="month" class="form-control" name="proj_end[]" 
+                                               value="{{ proj.get('end_date', '') }}">
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label">项目描述</label>
+                                        <textarea class="form-control" name="proj_desc[]" rows="4" 
+                                                  placeholder="描述项目背景、您的职责、技术栈、项目成果等...">{{ proj.get('description', '') }}</textarea>
                                     </div>
                                 </div>
-                                {% endfor %}
                             </div>
+                            {% endfor %}
                         </div>
+                        {% if not projects %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="bi bi-folder display-4 mb-2"></i>
+                            <p>暂无项目经验，点击上方按钮添加</p>
+                        </div>
+                        {% endif %}
                     </div>
+                </div>
 
-                    <div class="tab-pane fade" id="more">
-                        <div class="form-section mb-4">
-                            <div class="form-section-header">
-                                <h5 class="mb-0"><i class="bi bi-award"></i> 证书/认证</h5>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="addCertification()">
+                <div id="section-more" class="section-card">
+                    <div class="section-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-three-dots"></i>
+                            更多信息
+                        </h5>
+                    </div>
+                    <div class="section-body">
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 style="font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="bi bi-award" style="color: var(--warning-500);"></i>
+                                    证书/认证
+                                </h6>
+                                <button type="button" class="btn btn-sm add-btn warning" onclick="addCertification()">
                                     <i class="bi bi-plus"></i> 添加
                                 </button>
                             </div>
                             <div id="certificationsList">
                                 {% for cert in certifications %}
-                                <div class="dynamic-item">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" 
-                                            onclick="removeItem(this)">
+                                <div class="dynamic-item-wrapper">
+                                    <button type="button" class="remove-btn" onclick="removeItem(this)">
                                         <i class="bi bi-x"></i>
                                     </button>
                                     <div class="row">
-                                        <div class="col-md-4 mb-2">
+                                        <div class="col-md-4 mb-3">
                                             <label class="form-label">证书名称</label>
                                             <input type="text" class="form-control" name="cert_name[]" 
                                                    value="{{ cert.get('name', '') }}">
                                         </div>
-                                        <div class="col-md-4 mb-2">
+                                        <div class="col-md-4 mb-3">
                                             <label class="form-label">颁发机构</label>
                                             <input type="text" class="form-control" name="cert_issuer[]" 
                                                    value="{{ cert.get('issuer', '') }}">
                                         </div>
-                                        <div class="col-md-4 mb-2">
+                                        <div class="col-md-4 mb-3">
                                             <label class="form-label">获得时间</label>
                                             <input type="month" class="form-control" name="cert_date[]" 
                                                    value="{{ cert.get('date', '') }}">
@@ -345,27 +671,31 @@
                             </div>
                         </div>
 
-                        <div class="form-section">
-                            <div class="form-section-header">
-                                <h5 class="mb-0"><i class="bi bi-translate"></i> 语言能力</h5>
-                                <button type="button" class="btn btn-sm btn-primary" onclick="addLanguage()">
+                        <hr>
+
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 style="font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="bi bi-translate" style="color: var(--purple-500);"></i>
+                                    语言能力
+                                </h6>
+                                <button type="button" class="btn btn-sm add-btn purple" onclick="addLanguage()">
                                     <i class="bi bi-plus"></i> 添加
                                 </button>
                             </div>
                             <div id="languagesList">
                                 {% for lang in languages %}
-                                <div class="dynamic-item">
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" 
-                                            onclick="removeItem(this)">
+                                <div class="dynamic-item-wrapper">
+                                    <button type="button" class="remove-btn" onclick="removeItem(this)">
                                         <i class="bi bi-x"></i>
                                     </button>
                                     <div class="row">
-                                        <div class="col-md-6 mb-2">
+                                        <div class="col-md-6 mb-3">
                                             <label class="form-label">语言</label>
                                             <input type="text" class="form-control" name="lang_name[]" 
                                                    value="{{ lang.get('name', '') }}">
                                         </div>
-                                        <div class="col-md-6 mb-2">
+                                        <div class="col-md-6 mb-3">
                                             <label class="form-label">熟练程度</label>
                                             <select class="form-select" name="lang_level[]">
                                                 <option value="">请选择</option>
@@ -383,45 +713,49 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-between mt-4 pt-4 border-top">
-                    <div>
-                        <button type="submit" class="btn btn-primary btn-lg me-2">
-                            <i class="bi bi-save"></i> 保存
-                        </button>
-                    </div>
-                    <div>
-                        <button type="submit" name="preview" class="btn btn-info btn-lg me-2">
-                            <i class="bi bi-eye"></i> 保存并预览
-                        </button>
-                        <button type="submit" name="export" class="btn btn-success btn-lg">
-                            <i class="bi bi-file-earmark-pdf"></i> 保存并导出PDF
-                        </button>
+                <div class="action-bar">
+                    <div class="container">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <button type="submit" class="btn btn-primary btn-lg px-4">
+                                    <i class="bi bi-save"></i> 保存简历
+                                </button>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" name="preview" class="btn btn-info btn-lg px-4">
+                                    <i class="bi bi-eye"></i> 保存并预览
+                                </button>
+                                <button type="submit" name="export" class="btn btn-success btn-lg px-4">
+                                    <i class="bi bi-file-earmark-pdf"></i> 保存并导出
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </form>
-</div>
+    </div>
+</form>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 function removeItem(btn) {
-    btn.closest('.dynamic-item').remove();
+    btn.closest('.dynamic-item-wrapper').remove();
 }
 
 function addEducation() {
     const html = `
-        <div class="dynamic-item">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-item" onclick="removeItem(this)">
+        <div class="dynamic-item-wrapper">
+            <button type="button" class="remove-btn" onclick="removeItem(this)">
                 <i class="bi bi-x"></i>
             </button>
             <div class="row">
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">学校名称</label>
-                    <input type="text" class="form-control" name="edu_school[]">
+                    <input type="text" class="form-control" name="edu_school[]" placeholder="请输入学校名称">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">学历</label>
                     <select class="form-select" name="edu_degree[]">
                         <option value="">请选择</option>
@@ -431,21 +765,21 @@ function addEducation() {
                         <option value="博士">博士</option>
                     </select>
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">专业</label>
-                    <input type="text" class="form-control" name="edu_major[]">
+                    <input type="text" class="form-control" name="edu_major[]" placeholder="请输入专业名称">
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">开始时间</label>
                     <input type="month" class="form-control" name="edu_start[]">
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">结束时间</label>
                     <input type="month" class="form-control" name="edu_end[]">
                 </div>
-                <div class="col-12 mb-2">
-                    <label class="form-label">描述</label>
-                    <textarea class="form-control" name="edu_desc[]" rows="2"></textarea>
+                <div class="col-12 mb-3">
+                    <label class="form-label">在校经历/描述</label>
+                    <textarea class="form-control" name="edu_desc[]" rows="3" placeholder="描述在校期间的学习经历、获得荣誉、参与项目等..."></textarea>
                 </div>
             </div>
         </div>
@@ -455,30 +789,30 @@ function addEducation() {
 
 function addExperience() {
     const html = `
-        <div class="dynamic-item">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-item" onclick="removeItem(this)">
+        <div class="dynamic-item-wrapper">
+            <button type="button" class="remove-btn" onclick="removeItem(this)">
                 <i class="bi bi-x"></i>
             </button>
             <div class="row">
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">公司名称</label>
-                    <input type="text" class="form-control" name="exp_company[]">
+                    <input type="text" class="form-control" name="exp_company[]" placeholder="请输入公司名称">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">职位</label>
-                    <input type="text" class="form-control" name="exp_title[]">
+                    <input type="text" class="form-control" name="exp_title[]" placeholder="请输入职位名称">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">开始时间</label>
                     <input type="month" class="form-control" name="exp_start[]">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">结束时间</label>
                     <input type="month" class="form-control" name="exp_end[]">
                 </div>
-                <div class="col-12 mb-2">
+                <div class="col-12 mb-3">
                     <label class="form-label">工作描述</label>
-                    <textarea class="form-control" name="exp_desc[]" rows="4"></textarea>
+                    <textarea class="form-control" name="exp_desc[]" rows="4" placeholder="描述您的工作职责、项目经验、业绩成果等..."></textarea>
                 </div>
             </div>
         </div>
@@ -488,30 +822,30 @@ function addExperience() {
 
 function addProject() {
     const html = `
-        <div class="dynamic-item">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-item" onclick="removeItem(this)">
+        <div class="dynamic-item-wrapper">
+            <button type="button" class="remove-btn" onclick="removeItem(this)">
                 <i class="bi bi-x"></i>
             </button>
             <div class="row">
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">项目名称</label>
-                    <input type="text" class="form-control" name="proj_name[]">
+                    <input type="text" class="form-control" name="proj_name[]" placeholder="请输入项目名称">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">担任角色</label>
-                    <input type="text" class="form-control" name="proj_role[]">
+                    <input type="text" class="form-control" name="proj_role[]" placeholder="例如：项目负责人、核心开发">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">开始时间</label>
                     <input type="month" class="form-control" name="proj_start[]">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">结束时间</label>
                     <input type="month" class="form-control" name="proj_end[]">
                 </div>
-                <div class="col-12 mb-2">
+                <div class="col-12 mb-3">
                     <label class="form-label">项目描述</label>
-                    <textarea class="form-control" name="proj_desc[]" rows="4"></textarea>
+                    <textarea class="form-control" name="proj_desc[]" rows="4" placeholder="描述项目背景、您的职责、技术栈、项目成果等..."></textarea>
                 </div>
             </div>
         </div>
@@ -521,20 +855,20 @@ function addProject() {
 
 function addCertification() {
     const html = `
-        <div class="dynamic-item">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-item" onclick="removeItem(this)">
+        <div class="dynamic-item-wrapper">
+            <button type="button" class="remove-btn" onclick="removeItem(this)">
                 <i class="bi bi-x"></i>
             </button>
             <div class="row">
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">证书名称</label>
                     <input type="text" class="form-control" name="cert_name[]">
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">颁发机构</label>
                     <input type="text" class="form-control" name="cert_issuer[]">
                 </div>
-                <div class="col-md-4 mb-2">
+                <div class="col-md-4 mb-3">
                     <label class="form-label">获得时间</label>
                     <input type="month" class="form-control" name="cert_date[]">
                 </div>
@@ -546,16 +880,16 @@ function addCertification() {
 
 function addLanguage() {
     const html = `
-        <div class="dynamic-item">
-            <button type="button" class="btn btn-sm btn-outline-danger remove-item" onclick="removeItem(this)">
+        <div class="dynamic-item-wrapper">
+            <button type="button" class="remove-btn" onclick="removeItem(this)">
                 <i class="bi bi-x"></i>
             </button>
             <div class="row">
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">语言</label>
                     <input type="text" class="form-control" name="lang_name[]">
                 </div>
-                <div class="col-md-6 mb-2">
+                <div class="col-md-6 mb-3">
                     <label class="form-label">熟练程度</label>
                     <select class="form-select" name="lang_level[]">
                         <option value="">请选择</option>
@@ -570,5 +904,23 @@ function addLanguage() {
     `;
     document.getElementById('languagesList').insertAdjacentHTML('beforeend', html);
 }
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+            
+            document.querySelectorAll('.edit-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            this.classList.add('active');
+        }
+    });
+});
 </script>
 {% endblock %}

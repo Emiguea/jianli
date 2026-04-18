@@ -5,160 +5,350 @@
 {% block content %}
 <section class="hero-section text-center">
     <div class="container">
-        <h1 class="display-4 fw-bold mb-4">专业简历，一键生成</h1>
-        <p class="lead mb-5">使用我们的简历定制系统，轻松创建令人印象深刻的专业简历。</p>
-        <div class="d-flex justify-content-center gap-3">
-            {% if current_user.is_authenticated %}
-                <a href="{{ url_for('create_resume') }}" class="btn btn-light btn-lg px-5 py-3 fw-bold">
-                    <i class="bi bi-plus-circle"></i> 创建新简历
-                </a>
-                <a href="{{ url_for('resumes') }}" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold">
-                    <i class="bi bi-file-earmark-text"></i> 我的简历
-                </a>
-            {% else %}
-                <a href="{{ url_for('register') }}" class="btn btn-light btn-lg px-5 py-3 fw-bold">
-                    <i class="bi bi-person-plus"></i> 免费注册
-                </a>
-                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold">
-                    <i class="bi bi-box-arrow-in-right"></i> 立即登录
-                </a>
-            {% endif %}
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <span class="badge bg-white text-primary px-3 py-2 mb-4" style="font-size: 0.9rem;">
+                    <i class="bi bi-stars me-1"></i> 全新升级 v2.0
+                </span>
+                <h1 class="mb-4">专业简历，<br>一键生成</h1>
+                <p class="lead mb-5">使用我们的简历定制系统，轻松创建令人印象深刻的专业简历。<br>多风格模板、实时预览、PDF导出，让你的简历脱颖而出。</p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-light btn-lg px-5 py-3">
+                            <i class="bi bi-plus-circle me-2"></i> 创建新简历
+                        </a>
+                        <a href="{{ url_for('resumes') }}" class="btn btn-outline-light btn-lg px-5 py-3">
+                            <i class="bi bi-file-earmark-text me-2"></i> 我的简历
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg px-5 py-3">
+                            <i class="bi bi-person-plus me-2"></i> 免费注册
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-5 py-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> 立即登录
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-center gap-5 mt-5 text-white-50">
+                    <div>
+                        <div class="display-6 fw-bold text-white">10K+</div>
+                        <small>用户信赖</small>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold text-white">50K+</div>
+                        <small>简历生成</small>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold text-white">98%</div>
+                        <small>满意度</small>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
-<section class="py-5">
+<section class="bg-gradient-section py-5">
     <div class="container">
-        <h2 class="text-center mb-5">为什么选择我们？</h2>
+        <div class="text-center mb-5">
+            <span class="badge bg-badge-primary px-3 py-2 mb-3">核心优势</span>
+            <h2 class="section-title mb-3">为什么选择我们？</h2>
+            <p class="section-subtitle">六大核心功能，让你的简历制作更加专业高效</p>
+        </div>
         <div class="row g-4">
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon primary">
                         <i class="bi bi-palette"></i>
                     </div>
-                    <h3 class="h5 mb-3">多风格模板</h3>
-                    <p class="text-muted">提供多种专业设计的简历模板，满足不同行业需求。</p>
+                    <h5 class="mb-2">多风格模板</h5>
+                    <p class="text-muted mb-0">提供多种专业设计的简历模板，满足不同行业、不同岗位的求职需求。</p>
                 </div>
             </div>
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon success">
                         <i class="bi bi-pencil-square"></i>
                     </div>
-                    <h3 class="h5 mb-3">便捷编辑</h3>
-                    <p class="text-muted">表单式在线编辑，实时预览效果，所见即所得。</p>
+                    <h5 class="mb-2">便捷编辑</h5>
+                    <p class="text-muted mb-0">表单式在线编辑，实时预览效果，所见即所得，操作简单易上手。</p>
                 </div>
             </div>
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon warning">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h5 class="mb-2">实时预览</h5>
+                    <p class="text-muted mb-0">随时预览简历效果，边编辑边查看，确保每一处细节都完美呈现。</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon purple">
                         <i class="bi bi-file-earmark-pdf"></i>
                     </div>
-                    <h3 class="h5 mb-3">PDF导出</h3>
-                    <p class="text-muted">一键导出高品质PDF简历，打印效果完美呈现。</p>
+                    <h5 class="mb-2">PDF导出</h5>
+                    <p class="text-muted mb-0">一键导出高品质PDF简历，专业排版，打印效果完美呈现。</p>
                 </div>
             </div>
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon danger">
                         <i class="bi bi-files"></i>
                     </div>
-                    <h3 class="h5 mb-3">多版本管理</h3>
-                    <p class="text-muted">支持多版本简历保存，针对不同职位定制不同版本。</p>
+                    <h5 class="mb-2">多版本管理</h5>
+                    <p class="text-muted mb-0">支持多版本简历保存，针对不同职位定制不同版本，投递更精准。</p>
                 </div>
             </div>
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
+            <div class="col-md-4">
+                <div class="card h-100 p-4 text-center">
+                    <div class="feature-icon primary">
                         <i class="bi bi-briefcase"></i>
                     </div>
-                    <h3 class="h5 mb-3">招聘信息</h3>
-                    <p class="text-muted">集成招聘信息浏览，找到心仪职位，投递专业简历。</p>
-                </div>
-            </div>
-            <div class="col-md-4 text-center">
-                <div class="card h-100 p-4">
-                    <div class="feature-icon">
-                        <i class="bi bi-shield-lock"></i>
-                    </div>
-                    <h3 class="h5 mb-3">安全可靠</h3>
-                    <p class="text-muted">本地数据存储，保护您的个人信息安全。</p>
+                    <h5 class="mb-2">招聘信息</h5>
+                    <p class="text-muted mb-0">集成招聘信息浏览，找到心仪职位，用专业简历开启职业新篇章。</p>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section class="py-5 bg-light">
+<section class="bg-gradient-section purple py-5">
     <div class="container">
-        <h2 class="text-center mb-5">精选模板</h2>
+        <div class="text-center mb-5">
+            <span class="badge bg-badge-purple px-3 py-2 mb-3">精选模板</span>
+            <h2 class="section-title mb-3">三种风格，任你选择</h2>
+            <p class="section-subtitle">根据不同行业和职位，选择最适合你的简历风格</p>
+        </div>
         <div class="row g-4">
-            {% for template in templates %}
             <div class="col-md-4">
-                <div class="card template-card h-100">
-                    <div class="card-body text-center">
-                        <div class="bg-primary bg-opacity-10 rounded p-5 mb-3">
-                            <i class="bi bi-file-earmark-text display-1 text-primary"></i>
+                <div class="card h-100 template-preview">
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4" style="height: 200px; background: linear-gradient(180deg, #f8fafc 0%, #fff 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid #e2e8f0;">
+                            <div class="text-center px-3">
+                                <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-100); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: var(--primary-600); font-weight: bold; font-size: 1.2rem;">张</div>
+                                <div style="font-weight: bold; font-size: 0.9rem; margin-bottom: 3px;">张三</div>
+                                <div style="font-size: 0.7rem; color: #64748b;">高级软件工程师</div>
+                                <div style="margin-top: 8px; font-size: 0.65rem; color: #94a3b8;">
+                                    138-xxxx-xxxx | example@email.com
+                                </div>
+                            </div>
                         </div>
-                        <h5 class="card-title">{{ template.name }}</h5>
-                        <p class="card-text text-muted small">{{ template.description }}</p>
-                    </div>
-                    <div class="template-overlay">
+                        <h5 class="mb-2"><i class="bi bi-check-circle-fill text-primary me-1"></i> 经典简约风格</h5>
+                        <p class="text-muted small mb-3">传统专业风格，适合各类求职场景。简洁大方，重点突出。</p>
                         {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('create_resume') }}" class="btn btn-light">
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-plus"></i> 使用此模板
                         </a>
                         {% else %}
-                        <a href="{{ url_for('register') }}" class="btn btn-light">
+                        <a href="{{ url_for('register') }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-person-plus"></i> 注册使用
                         </a>
                         {% endif %}
                     </div>
                 </div>
             </div>
-            {% endfor %}
+            <div class="col-md-4">
+                <div class="card h-100 template-preview">
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4" style="height: 200px; background: #fff; border-radius: 8px; display: flex; border: 1px solid #e2e8f0; overflow: hidden;">
+                            <div style="width: 35%; background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%); color: white; padding: 15px 10px;">
+                                <div style="font-size: 0.65rem; margin-bottom: 8px;">
+                                    <div style="font-weight: bold; margin-bottom: 2px;">张三</div>
+                                    <div style="opacity: 0.8; font-size: 0.55rem;">软件工程师</div>
+                                </div>
+                                <div style="font-size: 0.5rem; opacity: 0.7;">
+                                    <div><i class="bi bi-telephone"></i> 138-xxxx</div>
+                                    <div><i class="bi bi-envelope"></i> email...</div>
+                                </div>
+                            </div>
+                            <div style="flex: 1; padding: 15px 10px; text-align: left;">
+                                <div style="font-size: 0.55rem; font-weight: bold; color: #0ea5e9; margin-bottom: 4px;">工作经历</div>
+                                <div style="font-size: 0.45rem; color: #64748b;">
+                                    某科技公司<br>
+                                    高级工程师 | 2020-至今
+                                </div>
+                            </div>
+                        </div>
+                        <h5 class="mb-2"><i class="bi bi-check-circle-fill text-purple me-1" style="color: #8b5cf6;"></i> 现代创意风格</h5>
+                        <p class="text-muted small mb-3">时尚现代设计，适合创意类岗位。双色排版，视觉冲击力强。</p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-sm" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white;">
+                            <i class="bi bi-plus"></i> 使用此模板
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-sm" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white;">
+                            <i class="bi bi-person-plus"></i> 注册使用
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 template-preview">
+                    <div class="card-body text-center p-5">
+                        <div class="mb-4" style="height: 200px; background: #fff; border-radius: 8px; display: flex; align-items: flex-start; justify-content: flex-start; padding: 20px; border: 1px solid #e2e8f0; text-align: left;">
+                            <div style="width: 100%;">
+                                <div style="font-size: 1rem; font-weight: 300; letter-spacing: 1px; margin-bottom: 4px;">张 三</div>
+                                <div style="font-size: 0.6rem; color: #64748b; margin-bottom: 15px;">高级软件工程师</div>
+                                <div style="width: 30px; height: 2px; background: #94a3b8; margin-bottom: 12px;"></div>
+                                <div style="font-size: 0.55rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: #475569; margin-bottom: 6px;">工作经历</div>
+                                <div style="font-size: 0.5rem; color: #64748b;">某科技公司 · 2020-至今</div>
+                            </div>
+                        </div>
+                        <h5 class="mb-2"><i class="bi bi-check-circle-fill text-warning me-1" style="color: #f59e0b;"></i> 简洁优雅风格</h5>
+                        <p class="text-muted small mb-3">极简设计，突出核心信息。适合追求简约、专业感的求职者。</p>
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-sm btn-outline-warning" style="border-color: #f59e0b; color: #d97706;">
+                            <i class="bi bi-plus"></i> 使用此模板
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-sm btn-outline-warning" style="border-color: #f59e0b; color: #d97706;">
+                            <i class="bi bi-person-plus"></i> 注册使用
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
 <section class="py-5">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>最新招聘信息</h2>
-            <a href="{{ url_for('jobs') }}" class="btn btn-outline-primary">
-                查看全部 <i class="bi bi-arrow-right"></i>
-            </a>
+        <div class="row align-items-center mb-5">
+            <div class="col">
+                <span class="badge bg-badge-success px-3 py-2 mb-3">职位推荐</span>
+                <h2 class="section-title mb-3">最新招聘信息</h2>
+                <p class="section-subtitle">找到心仪职位，用专业简历开启职业新篇章</p>
+            </div>
+            <div class="col-auto">
+                <a href="{{ url_for('jobs') }}" class="btn btn-outline-primary">
+                    查看全部职位 <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
         </div>
         <div class="row g-4">
             {% for job in jobs %}
             <div class="col-md-6">
                 <div class="card h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 class="card-title mb-0">{{ job.title }}</h5>
-                            <span class="badge bg-primary">{{ job.job_type }}</span>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="card-title mb-1">{{ job.title }}</h5>
+                                <p class="text-muted mb-0">
+                                    <i class="bi bi-building"></i> {{ job.company }}
+                                </p>
+                            </div>
+                            <span class="badge bg-badge-primary">{{ job.job_type }}</span>
                         </div>
-                        <p class="text-primary fw-bold mb-2">{{ job.salary }}</p>
+                        <p class="text-primary fw-bold mb-2" style="font-size: 1.1rem;">{{ job.salary if job.salary else '薪资面议' }}</p>
+                        {% if job.location %}
                         <p class="text-muted mb-2">
-                            <i class="bi bi-building"></i> {{ job.company }}
-                            <span class="mx-2">|</span>
                             <i class="bi bi-geo-alt"></i> {{ job.location }}
                         </p>
-                        <p class="card-text text-truncate">{{ job.description }}</p>
-                        <div class="mt-2">
+                        {% endif %}
+                        <p class="card-text text-truncate mb-3" style="color: #64748b;">{{ job.description }}</p>
+                        {% if job.keywords %}
+                        <div class="mb-3">
                             {% for keyword in job.keywords.split(',')[:3] %}
-                            <span class="badge bg-light text-dark me-1">{{ keyword.strip() }}</span>
+                            <span class="badge bg-light text-secondary me-1 px-2 py-1" style="font-size: 0.75rem;">{{ keyword.strip() }}</span>
                             {% endfor %}
                         </div>
-                    </div>
-                    <div class="card-footer bg-white border-top-0">
-                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">
-                            查看详情 <i class="bi bi-arrow-right"></i>
-                        </a>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> 发布于 {{ job.created_at.strftime('%Y-%m-%d') }}
+                            </small>
+                            <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">
+                                查看详情 <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
             {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="bg-gradient-section success py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <span class="badge bg-badge-success px-3 py-2 mb-3">开始使用</span>
+                <h2 class="mb-4" style="font-weight: 700;">三分钟制作专业简历</h2>
+                <p class="text-muted mb-4" style="font-size: 1.05rem;">
+                    无需复杂的设计技能，只需填写信息，选择模板，即可生成专业的个人简历。<br>
+                    支持实时预览、多版本管理、PDF导出，让你的求职之路更加顺畅。
+                </p>
+                <div class="d-flex gap-3 flex-wrap">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('create_resume') }}" class="btn btn-success btn-lg px-5 py-3">
+                            <i class="bi bi-plus-circle me-2"></i> 立即创建简历
+                        </a>
+                        <a href="{{ url_for('resumes') }}" class="btn btn-outline-success btn-lg px-5 py-3">
+                            <i class="bi bi-file-earmark-text me-2"></i> 查看我的简历
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-success btn-lg px-5 py-3">
+                            <i class="bi bi-person-plus me-2"></i> 免费注册
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-success btn-lg px-5 py-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> 已有账号登录
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon primary">
+                                <i class="bi bi-file-earmark-plus"></i>
+                            </div>
+                            <div class="stats-content">
+                                <h3>1</h3>
+                                <p>创建简历</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon success">
+                                <i class="bi bi-pencil"></i>
+                            </div>
+                            <div class="stats-content">
+                                <h3>2</h3>
+                                <p>填写信息</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon warning">
+                                <i class="bi bi-eye"></i>
+                            </div>
+                            <div class="stats-content">
+                                <h3>3</h3>
+                                <p>预览效果</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stats-card">
+                            <div class="stats-icon purple">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </div>
+                            <div class="stats-content">
+                                <h3>4</h3>
+                                <p>导出PDF</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
