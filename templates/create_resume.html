@@ -1,0 +1,525 @@
+{% extends "base.html" %}
+
+{% block title %}创建简历 - 简历定制系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-section {
+        background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+        color: white;
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    
+    .page-header-section .container {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .page-title {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .page-title i {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem;
+        border-radius: 12px;
+    }
+    
+    .page-subtitle {
+        opacity: 0.85;
+        margin-bottom: 0;
+    }
+    
+    .content-section {
+        padding: 2rem 0;
+    }
+    
+    .form-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.03);
+    }
+    
+    .form-card-header {
+        background: linear-gradient(135deg, var(--gray-50), white);
+        padding: 1.5rem 1.75rem;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .form-card-title {
+        font-weight: 700;
+        color: var(--gray-800);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .form-card-title i {
+        color: var(--primary-500);
+    }
+    
+    .form-card-body {
+        padding: 1.75rem;
+    }
+    
+    .step-indicator {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .step-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .step-number.active {
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        color: white;
+    }
+    
+    .step-number.completed {
+        background: var(--success-500);
+        color: white;
+    }
+    
+    .step-number.pending {
+        background: var(--gray-200);
+        color: var(--gray-500);
+    }
+    
+    .step-label {
+        font-weight: 500;
+        color: var(--gray-600);
+    }
+    
+    .step-label.active {
+        color: var(--primary-600);
+    }
+    
+    .form-section {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-section-label {
+        display: block;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+    
+    .input-wrapper {
+        position: relative;
+    }
+    
+    .input-wrapper i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        z-index: 10;
+    }
+    
+    .input-wrapper .form-control {
+        padding-left: 2.75rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 12px;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+        transition: all 0.2s ease;
+    }
+    
+    .input-wrapper .form-control:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .form-hint {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+    
+    .form-hint i {
+        color: var(--primary-400);
+        margin-top: 0.1rem;
+    }
+    
+    .template-section {
+        margin-bottom: 1.5rem;
+    }
+    
+    .template-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .template-section-title {
+        font-weight: 600;
+        color: var(--gray-700);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .template-section-title i {
+        color: var(--purple-500);
+    }
+    
+    .template-count {
+        background: var(--purple-100);
+        color: var(--purple-700);
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+    }
+    
+    .template-card {
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 3px solid transparent;
+        background: white;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .template-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .template-card.selected {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15), 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .template-preview {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .template-preview.classic {
+        background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    
+    .template-preview.modern {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .template-preview.elegant {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .template-preview-icon {
+        width: 72px;
+        height: 72px;
+        background: rgba(255,255,255,0.95);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .template-preview-icon i {
+        font-size: 2rem;
+    }
+    
+    .template-preview-icon.classic i {
+        color: #64748b;
+    }
+    
+    .template-preview-icon.modern i {
+        color: #667eea;
+    }
+    
+    .template-preview-icon.elegant i {
+        color: #f5576c;
+    }
+    
+    .template-info {
+        padding: 1rem 1.25rem;
+        background: white;
+        border-top: 1px solid var(--gray-100);
+    }
+    
+    .template-name {
+        font-weight: 700;
+        color: var(--gray-800);
+        margin: 0 0 0.25rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .template-name .selected-badge {
+        background: var(--primary-100);
+        color: var(--primary-700);
+        font-size: 0.7rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+    
+    .template-desc {
+        font-size: 0.85rem;
+        color: var(--gray-500);
+        margin: 0;
+    }
+    
+    .template-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .selected-check {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4);
+        opacity: 0;
+        transform: scale(0.5);
+        transition: all 0.3s ease;
+    }
+    
+    .template-card.selected .selected-check {
+        opacity: 1;
+        transform: scale(1);
+    }
+    
+    .action-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 1.75rem;
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-100);
+        border-radius: 0 0 20px 20px;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+    }
+    
+    .btn-create {
+        padding: 0.85rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .btn-cancel {
+        padding: 0.85rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+    
+    @media (max-width: 992px) {
+        .templates-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header-section {
+            padding: 2rem 0;
+        }
+        
+        .templates-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-footer {
+            flex-direction: column-reverse;
+            gap: 1rem;
+        }
+        
+        .action-buttons {
+            width: 100%;
+        }
+        
+        .btn-create, .btn-cancel {
+            flex: 1;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-section">
+    <div class="container">
+        <h2 class="page-title">
+            <i class="bi bi-plus-circle"></i>
+            创建新简历
+        </h2>
+        <p class="page-subtitle">为您的简历起个名字，选择一个喜欢的模板，开始编辑</p>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <form method="POST">
+                    <div class="form-card">
+                        <div class="form-card-body">
+                            <div class="form-section">
+                                <label class="form-section-label">
+                                    <i class="bi bi-tag text-primary"></i> 简历标题
+                                </label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           placeholder="例如：软件工程师简历、产品经理简历" required>
+                                </div>
+                                <p class="form-hint">
+                                    <i class="bi bi-info-circle"></i>
+                                    给您的简历起个名字，方便以后管理多个版本的简历。
+                                </p>
+                            </div>
+                            
+                            <div class="template-section">
+                                <div class="template-section-header">
+                                    <h5 class="template-section-title">
+                                        <i class="bi bi-palette"></i> 选择模板
+                                    </h5>
+                                    <span class="template-count">共 {{ templates|length }} 个模板</span>
+                                </div>
+                                
+                                <div class="templates-grid">
+                                    {% for template in templates %}
+                                    <label class="template-card {% if loop.first %}selected{% endif %}" 
+                                           onclick="selectTemplate(this)">
+                                        <input type="radio" name="template_id" value="{{ template.id }}"
+                                               {% if loop.first %}checked{% endif %}>
+                                        <div class="selected-check">
+                                            <i class="bi bi-check-lg"></i>
+                                        </div>
+                                        <div class="template-preview {{ template.name|lower }}">
+                                            <div class="template-preview-icon {{ template.name|lower }}">
+                                                {% if '经典' in template.name %}
+                                                <i class="bi bi-file-text"></i>
+                                                {% elif '现代' in template.name %}
+                                                <i class="bi bi-layout-split"></i>
+                                                {% elif '优雅' in template.name %}
+                                                <i class="bi bi-heart"></i>
+                                                {% else %}
+                                                <i class="bi bi-file-earmark-text"></i>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="template-info">
+                                            <h6 class="template-name">
+                                                {{ template.name }}
+                                                {% if loop.first %}
+                                                <span class="selected-badge">已选</span>
+                                                {% endif %}
+                                            </h6>
+                                            <p class="template-desc">{{ template.description }}</p>
+                                        </div>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-footer">
+                            <a href="{{ url_for('resumes') }}" class="btn btn-outline-secondary btn-cancel">
+                                <i class="bi bi-x"></i> 取消
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-create">
+                                <i class="bi bi-check2"></i> 创建并开始编辑
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function selectTemplate(card) {
+    document.querySelectorAll('.template-card').forEach(c => {
+        c.classList.remove('selected');
+        const badge = c.querySelector('.selected-badge');
+        if (badge) badge.remove();
+    });
+    
+    card.classList.add('selected');
+    
+    const nameEl = card.querySelector('.template-name');
+    const badge = document.createElement('span');
+    badge.className = 'selected-badge';
+    badge.textContent = '已选';
+    nameEl.appendChild(badge);
+    
+    card.querySelector('input[type="radio"]').checked = true;
+}
+</script>
+{% endblock %}
+{% endblock %}
