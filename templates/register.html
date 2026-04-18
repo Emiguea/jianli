@@ -1,0 +1,303 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 简历定制系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-page {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+    }
+    
+    .register-container {
+        max-width: 1000px;
+        width: 100%;
+    }
+    
+    .register-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .register-side {
+        background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+        color: white;
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 550px;
+    }
+    
+    .register-side h2 {
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+    
+    .register-side p {
+        opacity: 0.9;
+        margin-bottom: 2rem;
+    }
+    
+    .register-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .register-features li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        opacity: 0.9;
+    }
+    
+    .register-features li i {
+        width: 24px;
+        height: 24px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+    }
+    
+    .register-form-section {
+        padding: 2.5rem 3rem;
+    }
+    
+    .register-logo {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.75rem;
+        margin: 0 auto 1.25rem;
+    }
+    
+    .register-title {
+        text-align: center;
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+    
+    .register-subtitle {
+        text-align: center;
+        color: var(--gray-500);
+        margin-bottom: 1.75rem;
+        font-size: 0.95rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-label {
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .input-icon-wrapper {
+        position: relative;
+    }
+    
+    .input-icon-wrapper i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        z-index: 10;
+    }
+    
+    .input-icon-wrapper .form-control {
+        padding-left: 2.75rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 10px;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+    
+    .input-icon-wrapper .form-control:focus {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+    
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 1.25rem 0;
+    }
+    
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--gray-200);
+    }
+    
+    .divider span {
+        padding: 0 1rem;
+        color: var(--gray-400);
+        font-size: 0.85rem;
+    }
+    
+    .login-link {
+        text-align: center;
+        margin-top: 0.75rem;
+    }
+    
+    .login-link a {
+        color: var(--primary-600);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .login-link a:hover {
+        color: var(--primary-700);
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .register-side {
+            display: none;
+        }
+        
+        .register-form-section {
+            padding: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-page">
+    <div class="container register-container">
+        <div class="row g-0 register-card">
+            <div class="col-md-5 d-none d-md-block">
+                <div class="register-side">
+                    <h2>加入我们！</h2>
+                    <p>创建账户，开始制作您的专业简历。</p>
+                    <ul class="register-features">
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>免费创建账户</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>多风格简历模板</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>表单式在线编辑</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>实时预览效果</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>一键导出PDF</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>多版本简历管理</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-lg"></i>
+                            <span>数据安全存储</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <div class="register-form-section">
+                    <div class="register-logo">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+                    <h3 class="register-title">创建账户</h3>
+                    <p class="register-subtitle">填写以下信息完成注册</p>
+                    
+                    <form method="POST">
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <div class="input-icon-wrapper">
+                                <i class="bi bi-person"></i>
+                                <input type="text" class="form-control" id="username" name="username" 
+                                       placeholder="请输入用户名" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">邮箱</label>
+                            <div class="input-icon-wrapper">
+                                <i class="bi bi-envelope"></i>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="请输入邮箱地址" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">密码</label>
+                            <div class="input-icon-wrapper">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" class="form-control" id="password" name="password" 
+                                       placeholder="请输入密码（至少6位）" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">确认密码</label>
+                            <div class="input-icon-wrapper">
+                                <i class="bi bi-lock-fill"></i>
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                       placeholder="请再次输入密码" required>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-register">
+                            <i class="bi bi-person-plus me-2"></i> 注册账户
+                        </button>
+                    </form>
+                    
+                    <div class="divider">
+                        <span>或</span>
+                    </div>
+                    
+                    <div class="login-link">
+                        <p class="text-muted mb-0">已有账户？</p>
+                        <a href="{{ url_for('login') }}">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> 立即登录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
