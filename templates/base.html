@@ -635,6 +635,27 @@
         footer a {
             color: rgba(255,255,255,0.7);
             text-decoration: none;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        footer a:hover {
+            color: white;
+        }
+
+        footer a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--primary-400), var(--primary-500));
+            transition: width 0.2s ease;
+        }
+
+        footer a:hover::after {
+            width: 100%;
         }
 
         .footer-bottom {
@@ -919,11 +940,7 @@
                 <div class="col-md-4">
                     <h5><i class="bi bi-file-earmark-person-fill me-2"></i>简历定制系统</h5>
                     <p class="mb-3">专业的在线简历制作平台，帮助您创建令人印象深刻的专业简历。</p>
-                    <div class="d-flex gap-3">
-                        <a href="#" class="text-decoration-none"><i class="bi bi-github fs-5"></i></a>
-                        <a href="#" class="text-decoration-none"><i class="bi bi-twitter fs-5"></i></a>
-                        <a href="#" class="text-decoration-none"><i class="bi bi-linkedin fs-5"></i></a>
-                    </div>
+
                 </div>
                 <div class="col-md-2">
                     <h5>快速链接</h5>
