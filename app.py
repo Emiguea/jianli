@@ -3,9 +3,10 @@ from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash
 from datetime import datetime
 from config import Config
-from extensions import db, login_manager
+from extensions import db, login_manager, mail
 import json
 import os
+import io
 
 WEASYPRINT_AVAILABLE = False
 try:
@@ -15,6 +16,20 @@ try:
 except ImportError:
     pass
 
+MAIL_AVAILABLE = False
+try:
+    from flask_mail import Message
+    MAIL_AVAILABLE = True
+except ImportError:
+    pass
+
+def is_mail_configured(app):
+    return (
+        app.config.get('MAIL_USERNAME') and 
+        app.config.get('MAIL_PASSWORD') and 
+        MAIL_AVAILABLE
+    )
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
@@ -23,9 +38,11 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = 'login'
     login_manager.login_message = '请先登录以访问此页面。'
+    
+    mail.init_app(app)
 
     with app.app_context():
-        from models import User, Template, Resume, Job
+        from models import User, Template, Resume, Job, Application
         db.create_all()
         init_templates()
         init_sample_jobs()
@@ -489,7 +506,387 @@ def jobs():
 @app.route('/job/<int:job_id>')
 def job_detail(job_id):
     job = Job.query.get_or_404(job_id)
-    return render_template('job_detail.html', job=job)
+    mail_configured = is_mail_configured(app)
+    
+    user_resumes = []
+    if current_user.is_authenticated:
+        from models import Resume
+        user_resumes = Resume.query.filter_by(user_id=current_user.id).order_by(Resume.updated_at.desc()).all()
+    
+    return render_template('job_detail.html', 
+                          job=job, 
+                          mail_configured=mail_configured,
+                          user_resumes=user_resumes)
+
+@app.route('/job/<int:job_id>/apply', methods=['POST'])
+@login_required
+def apply_job(job_id):
+    from models import Resume, Application
+    
+    job = Job.query.get_or_404(job_id)
+    
+    if not is_mail_configured(app):
+        return jsonify({'success': False, 'message': '邮件服务未配置'}), 400
+    
+    resume_id = request.form.get('resume_id')
+    to_email = request.form.get('to_email') or job.contact_email
+    subject = request.form.get('subject', f'简历投递 - {current_user.username}')
+    cover_letter = request.form.get('cover_letter', '')
+    
+    if not resume_id:
+        return jsonify({'success': False, 'message': '请选择要投递的简历'}), 400
+    
+    if not to_email:
+        return jsonify({'success': False, 'message': '请输入投递邮箱'}), 400
+    
+    resume = Resume.query.get(resume_id)
+    if not resume or resume.user_id != current_user.id:
+        return jsonify({'success': False, 'message': '简历不存在或无权限'}), 404
+    
+    application = Application(
+        user_id=current_user.id,
+        job_id=job_id,
+        resume_id=resume_id,
+        to_email=to_email,
+        subject=subject,
+        cover_letter=cover_letter,
+        status='sending'
+    )
+    db.session.add(application)
+    db.session.commit()
+    
+    try:
+        pdf_data = None
+        if WEASYPRINT_AVAILABLE:
+            from models import Template
+            template = Template.query.get(resume.template_id)
+            template_name = template.template_file if template else 'classic'
+            
+            personal_info = json.loads(resume.personal_info) if resume.personal_info else {}
+            education = json.loads(resume.education) if resume.education else []
+            experience = json.loads(resume.experience) if resume.experience else []
+            skills = json.loads(resume.skills) if resume.skills else []
+            projects = json.loads(resume.projects) if resume.projects else []
+            certifications = json.loads(resume.certifications) if resume.certifications else []
+            languages = json.loads(resume.languages) if resume.languages else []
+            
+            html_content = render_template(f'resume_templates/{template_name}.html',
+                                           resume=resume,
+                                           personal_info=personal_info,
+                                           education=education,
+                                           experience=experience,
+                                           skills=skills,
+                                           projects=projects,
+                                           certifications=certifications,
+                                           languages=languages,
+                                           is_preview=False)
+            
+            font_config = FontConfiguration()
+            
+            css = CSS(string='''
+                @page {
+                    size: A4;
+                    margin: 0.5cm;
+                }
+                body {
+                    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+                    font-size: 12px;
+                    line-height: 1.6;
+                }
+                .no-print {
+                    display: none !important;
+                }
+            ''', font_config=font_config)
+            
+            html = HTML(string=html_content)
+            pdf_data = html.write_pdf(stylesheets=[css], font_config=font_config)
+        else:
+            application.status = 'failed'
+            application.error_message = 'WeasyPrint未安装，无法生成PDF'
+            db.session.commit()
+            return jsonify({'success': False, 'message': 'PDF导出功能未配置'}), 400
+        
+        if MAIL_AVAILABLE:
+            msg = Message(
+                subject=subject,
+                recipients=[to_email],
+                sender=app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+            )
+            
+            html_body = f'''
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    body {{ font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.6; color: #333; }}
+                    .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+                    .header {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }}
+                    .header h1 {{ margin: 0; font-size: 1.5rem; }}
+                    .content {{ background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }}
+                    .info-item {{ margin-bottom: 10px; }}
+                    .info-label {{ font-weight: 600; color: #475569; }}
+                    .cover-letter {{ background: white; padding: 15px; border-radius: 6px; border-left: 3px solid #0ea5e9; }}
+                    .footer {{ text-align: center; color: #64748b; font-size: 0.85rem; padding-top: 20px; border-top: 1px solid #e2e8f0; }}
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h1>📄 简历投递</h1>
+                    </div>
+                    <div class="content">
+                        <div class="info-item">
+                            <span class="info-label">求职者：</span> {current_user.username}
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">投递职位：</span> {job.title}
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">投递公司：</span> {job.company}
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">发送时间：</span> {datetime.now().strftime('%Y-%m-%d %H:%M')}
+                        </div>
+                    </div>
+            '''
+            
+            if cover_letter:
+                html_body += f'''
+                    <div class="content">
+                        <h4 style="margin-top: 0; color: #1e293b;">求职信：</h4>
+                        <div class="cover-letter">
+                            {cover_letter.replace(chr(10), '<br>')}
+                        </div>
+                    </div>
+                '''
+            
+            html_body += f'''
+                    <div class="footer">
+                        <p>此简历由「简历定制系统」自动发送</p>
+                        <p>简历PDF已作为附件添加，请查收</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            '''
+            
+            msg.html = html_body
+            
+            if pdf_data:
+                msg.attach(
+                    filename=f'{resume.title}.pdf',
+                    content_type='application/pdf',
+                    data=pdf_data
+                )
+            
+            mail.send(msg)
+            
+            application.status = 'sent'
+            db.session.commit()
+            
+            return jsonify({'success': True, 'message': '简历投递成功'})
+        else:
+            application.status = 'failed'
+            application.error_message = 'Flask-Mail未安装'
+            db.session.commit()
+            return jsonify({'success': False, 'message': '邮件服务未配置'}), 400
+            
+    except Exception as e:
+        application.status = 'failed'
+        application.error_message = str(e)
+        db.session.commit()
+        return jsonify({'success': False, 'message': f'发送失败: {str(e)}'}), 500
+
+@app.route('/applications')
+@login_required
+def applications():
+    from models import Application, Job, Resume
+    
+    user_applications = Application.query.filter_by(
+        user_id=current_user.id
+    ).order_by(Application.sent_at.desc()).all()
+    
+    applications_with_details = []
+    for app in user_applications:
+        job = Job.query.get(app.job_id)
+        resume = Resume.query.get(app.resume_id)
+        applications_with_details.append({
+            'application': app,
+            'job': job,
+            'resume': resume
+        })
+    
+    return render_template('applications.html', applications=applications_with_details)
+
+@app.route('/application/<int:application_id>/resend', methods=['POST'])
+@login_required
+def resend_application(application_id):
+    from models import Application, Resume, Job
+    
+    application = Application.query.get_or_404(application_id)
+    
+    if application.user_id != current_user.id:
+        return jsonify({'success': False, 'message': '无权限操作'}), 403
+    
+    if not is_mail_configured(app):
+        return jsonify({'success': False, 'message': '邮件服务未配置'}), 400
+    
+    resume = Resume.query.get(application.resume_id)
+    job = Job.query.get(application.job_id)
+    
+    if not resume:
+        return jsonify({'success': False, 'message': '简历已被删除'}), 400
+    
+    try:
+        pdf_data = None
+        if WEASYPRINT_AVAILABLE:
+            from models import Template
+            template = Template.query.get(resume.template_id)
+            template_name = template.template_file if template else 'classic'
+            
+            personal_info = json.loads(resume.personal_info) if resume.personal_info else {}
+            education = json.loads(resume.education) if resume.education else []
+            experience = json.loads(resume.experience) if resume.experience else []
+            skills = json.loads(resume.skills) if resume.skills else []
+            projects = json.loads(resume.projects) if resume.projects else []
+            certifications = json.loads(resume.certifications) if resume.certifications else []
+            languages = json.loads(resume.languages) if resume.languages else []
+            
+            html_content = render_template(f'resume_templates/{template_name}.html',
+                                           resume=resume,
+                                           personal_info=personal_info,
+                                           education=education,
+                                           experience=experience,
+                                           skills=skills,
+                                           projects=projects,
+                                           certifications=certifications,
+                                           languages=languages,
+                                           is_preview=False)
+            
+            font_config = FontConfiguration()
+            
+            css = CSS(string='''
+                @page {
+                    size: A4;
+                    margin: 0.5cm;
+                }
+                body {
+                    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+                    font-size: 12px;
+                    line-height: 1.6;
+                }
+                .no-print {
+                    display: none !important;
+                }
+            ''', font_config=font_config)
+            
+            html = HTML(string=html_content)
+            pdf_data = html.write_pdf(stylesheets=[css], font_config=font_config)
+        else:
+            application.status = 'failed'
+            application.error_message = 'WeasyPrint未安装，无法生成PDF'
+            db.session.commit()
+            return jsonify({'success': False, 'message': 'PDF导出功能未配置'}), 400
+        
+        if MAIL_AVAILABLE:
+            msg = Message(
+                subject=application.subject or f'简历投递 - {current_user.username}',
+                recipients=[application.to_email],
+                sender=app.config.get('MAIL_DEFAULT_SENDER') or app.config.get('MAIL_USERNAME')
+            )
+            
+            html_body = f'''
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <style>
+                    body {{ font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.6; color: #333; }}
+                    .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+                    .header {{ background: linear-gradient(135deg, #0ea5e9, #2563eb); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }}
+                    .header h1 {{ margin: 0; font-size: 1.5rem; }}
+                    .content {{ background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }}
+                    .info-item {{ margin-bottom: 10px; }}
+                    .info-label {{ font-weight: 600; color: #475569; }}
+                    .cover-letter {{ background: white; padding: 15px; border-radius: 6px; border-left: 3px solid #0ea5e9; }}
+                    .footer {{ text-align: center; color: #64748b; font-size: 0.85rem; padding-top: 20px; border-top: 1px solid #e2e8f0; }}
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <div class="header">
+                        <h1>📄 简历投递</h1>
+                    </div>
+                    <div class="content">
+                        <div class="info-item">
+                            <span class="info-label">求职者：</span> {current_user.username}
+                        </div>
+            '''
+            
+            if job:
+                html_body += f'''
+                        <div class="info-item">
+                            <span class="info-label">投递职位：</span> {job.title}
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">投递公司：</span> {job.company}
+                        </div>
+                '''
+            
+            html_body += f'''
+                        <div class="info-item">
+                            <span class="info-label">发送时间：</span> {datetime.now().strftime('%Y-%m-%d %H:%M')}
+                        </div>
+                    </div>
+            '''
+            
+            if application.cover_letter:
+                html_body += f'''
+                    <div class="content">
+                        <h4 style="margin-top: 0; color: #1e293b;">求职信：</h4>
+                        <div class="cover-letter">
+                            {application.cover_letter.replace(chr(10), '<br>')}
+                        </div>
+                    </div>
+                '''
+            
+            html_body += f'''
+                    <div class="footer">
+                        <p>此简历由「简历定制系统」自动发送</p>
+                        <p>简历PDF已作为附件添加，请查收</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            '''
+            
+            msg.html = html_body
+            
+            if pdf_data:
+                msg.attach(
+                    filename=f'{resume.title}.pdf',
+                    content_type='application/pdf',
+                    data=pdf_data
+                )
+            
+            mail.send(msg)
+            
+            application.status = 'sent'
+            application.sent_at = datetime.utcnow()
+            application.error_message = None
+            db.session.commit()
+            
+            return jsonify({'success': True, 'message': '重新发送成功'})
+        else:
+            application.status = 'failed'
+            application.error_message = 'Flask-Mail未安装'
+            db.session.commit()
+            return jsonify({'success': False, 'message': '邮件服务未配置'}), 400
+            
+    except Exception as e:
+        application.status = 'failed'
+        application.error_message = str(e)
+        db.session.commit()
+        return jsonify({'success': False, 'message': f'发送失败: {str(e)}'}), 500
 
 @app.route('/job/post', methods=['GET', 'POST'])
 @login_required

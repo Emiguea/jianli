@@ -66,6 +66,25 @@ class Job(db.Model):
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    applications = db.relationship('Application', backref='job', lazy='dynamic')
 
     def __repr__(self):
         return f'<Job {self.title} at {self.company}>'
+
+class Application(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    job_id = db.Column(db.Integer, db.ForeignKey('job.id'), nullable=False)
+    resume_id = db.Column(db.Integer, db.ForeignKey('resume.id'), nullable=False)
+    to_email = db.Column(db.String(120), nullable=False)
+    subject = db.Column(db.String(200))
+    cover_letter = db.Column(db.Text)
+    status = db.Column(db.String(20), default='pending')
+    sent_at = db.Column(db.DateTime, default=datetime.utcnow)
+    error_message = db.Column(db.Text)
+    
+    user = db.relationship('User', backref='applications')
+    resume = db.relationship('Resume', backref='applications')
+
+    def __repr__(self):
+        return f'<Application {self.id} to Job {self.job_id}>'

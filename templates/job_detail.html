@@ -2,145 +2,728 @@
 
 {% block title %}{{ job.title }} - 简历定制系统{% endblock %}
 
+{% block extra_css %}
+<style>
+    .page-header-section {
+        background: linear-gradient(135deg, var(--success-600) 0%, var(--success-800) 100%);
+        color: white;
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    
+    .page-header-section .container {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .content-section {
+        padding: 2rem 0;
+    }
+    
+    .job-info-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.03);
+        margin-bottom: 1.5rem;
+    }
+    
+    .job-info-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .job-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .job-main-title {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: var(--gray-800);
+        margin: 0 0 0.5rem 0;
+    }
+    
+    .job-company {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--gray-600);
+        margin: 0;
+    }
+    
+    .job-company i {
+        color: var(--success-500);
+    }
+    
+    .job-type-badge {
+        padding: 0.4rem 0.85rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .job-type-badge.full-time {
+        background: linear-gradient(135deg, var(--success-100), var(--success-200));
+        color: var(--success-700);
+    }
+    
+    .job-type-badge.part-time {
+        background: linear-gradient(135deg, var(--warning-100), var(--warning-200));
+        color: var(--warning-700);
+    }
+    
+    .job-type-badge.internship {
+        background: linear-gradient(135deg, var(--purple-100), var(--purple-200));
+        color: var(--purple-700);
+    }
+    
+    .job-type-badge.remote {
+        background: linear-gradient(135deg, var(--teal-100), var(--teal-200));
+        color: var(--teal-700);
+    }
+    
+    .job-type-badge.default {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+        color: var(--primary-700);
+    }
+    
+    .job-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        background: var(--gray-50);
+    }
+    
+    .job-stat-item {
+        text-align: center;
+        padding: 0.75rem;
+        background: white;
+        border-radius: 12px;
+    }
+    
+    .job-stat-label {
+        font-size: 0.8rem;
+        color: var(--gray-500);
+        margin: 0 0 0.25rem 0;
+    }
+    
+    .job-stat-value {
+        font-weight: 700;
+        color: var(--gray-800);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+    }
+    
+    .job-stat-value i {
+        color: var(--success-500);
+    }
+    
+    .job-stat-value.salary {
+        color: #92400e;
+    }
+    
+    .job-stat-value.salary i {
+        color: #d97706;
+    }
+    
+    .job-section-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.03);
+        margin-bottom: 1.5rem;
+    }
+    
+    .job-section-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        background: linear-gradient(135deg, var(--gray-50), white);
+    }
+    
+    .job-section-title {
+        font-weight: 600;
+        color: var(--gray-800);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .job-section-title i {
+        color: var(--success-500);
+    }
+    
+    .job-section-body {
+        padding: 1.5rem;
+    }
+    
+    .job-content {
+        color: var(--gray-700);
+        line-height: 1.8;
+        white-space: pre-line;
+        margin: 0;
+    }
+    
+    .keywords-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .keyword-tag {
+        background: var(--success-50);
+        color: var(--success-700);
+        padding: 0.35rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--success-200);
+    }
+    
+    .apply-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+        border: 2px solid var(--success-200);
+    }
+    
+    .apply-card-header {
+        padding: 1.25rem 1.5rem;
+        background: linear-gradient(135deg, var(--success-500), var(--success-600));
+        color: white;
+    }
+    
+    .apply-card-title {
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .apply-card-body {
+        padding: 1.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    
+    .form-label .required {
+        color: var(--danger-500);
+    }
+    
+    .form-control, .form-select {
+        border: 1.5px solid var(--gray-300);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--success-500);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+    
+    .btn-apply {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        background: linear-gradient(135deg, var(--success-500), var(--success-600));
+        border: none;
+        color: white;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-apply:hover {
+        background: linear-gradient(135deg, var(--success-600), var(--success-700));
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-apply:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    
+    .alert-config {
+        background: linear-gradient(135deg, #fffbeb, #fef3c7);
+        border: 1px solid #fcd34d;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    .alert-config-title {
+        font-weight: 600;
+        color: #92400e;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .alert-config-content {
+        font-size: 0.85rem;
+        color: #b45309;
+        margin: 0;
+        line-height: 1.6;
+    }
+    
+    .alert-config-code {
+        background: rgba(255,255,255,0.8);
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+        margin-top: 0.5rem;
+        font-family: monospace;
+        font-size: 0.8rem;
+        color: #78350f;
+    }
+    
+    .divider {
+        height: 1px;
+        background: var(--gray-200);
+        margin: 1.25rem 0;
+    }
+    
+    .tips-section {
+        background: var(--gray-50);
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-top: 1rem;
+    }
+    
+    .tips-title {
+        font-weight: 600;
+        color: var(--gray-700);
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.9rem;
+    }
+    
+    .tips-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .tips-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+        font-size: 0.85rem;
+        color: var(--gray-600);
+    }
+    
+    .tips-list li i {
+        color: var(--success-500);
+        margin-top: 0.1rem;
+        flex-shrink: 0;
+    }
+    
+    .no-resume-hint {
+        background: var(--primary-50);
+        border: 1px solid var(--primary-200);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .no-resume-hint p {
+        margin: 0 0 0.75rem 0;
+        color: var(--primary-700);
+        font-size: 0.9rem;
+    }
+    
+    @media (max-width: 992px) {
+        .apply-card {
+            position: static !important;
+            margin-top: 2rem;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header-section {
+            padding: 2rem 0;
+        }
+        
+        .job-stats-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .job-title-row {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start mb-3">
-                        <div>
-                            <h3 class="mb-1">{{ job.title }}</h3>
-                            <p class="text-muted mb-0">
-                                <i class="bi bi-building"></i> {{ job.company }}
+<div class="page-header-section">
+    <div class="container">
+        <nav style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2" style="opacity: 0.8;">
+                <li class="breadcrumb-item"><a href="{{ url_for('index') }}" style="color: white; text-decoration: none;">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('jobs') }}" style="color: white; text-decoration: none;">招聘信息</a></li>
+                <li class="breadcrumb-item active" style="color: rgba(255,255,255,0.7);">职位详情</li>
+            </ol>
+        </nav>
+        <h1 style="font-weight: 700; margin: 0; font-size: 1.75rem;">
+            <i class="bi bi-briefcase-fill" style="background: rgba(255,255,255,0.2); padding: 0.5rem; border-radius: 12px; margin-right: 0.75rem;"></i>
+            职位详情
+        </h1>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="job-info-card">
+                    <div class="job-info-header">
+                        <div class="job-title-row">
+                            <div>
+                                <h2 class="job-main-title">{{ job.title }}</h2>
+                                <p class="job-company">
+                                    <i class="bi bi-building-fill"></i>
+                                    {{ job.company }}
+                                </p>
+                            </div>
+                            {% set job_type_lower = job.job_type|lower if job.job_type else '' %}
+                            <span class="job-type-badge {% if '全职' in job_type_lower or 'full' in job_type_lower %}full-time{% elif '兼职' in job_type_lower or 'part' in job_type_lower %}part-time{% elif '实习' in job_type_lower or 'intern' in job_type_lower %}internship{% elif '远程' in job_type_lower or 'remote' in job_type_lower %}remote{% else %}default{% endif %}">
+                                <i class="bi bi-briefcase"></i>
+                                {{ job.job_type if job.job_type else '全职' }}
+                            </span>
+                        </div>
+                        
+                        {% if job.keywords %}
+                        <div class="keywords-container">
+                            {% for keyword in job.keywords.split(',') %}
+                            <span class="keyword-tag">{{ keyword.strip() }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="job-stats-row">
+                        <div class="job-stat-item">
+                            <p class="job-stat-label">薪资范围</p>
+                            <p class="job-stat-value salary">
+                                <i class="bi bi-cash-stack"></i>
+                                {{ job.salary if job.salary else '薪资面议' }}
                             </p>
                         </div>
-                        <span class="badge bg-primary fs-6">{{ job.job_type }}</span>
-                    </div>
-
-                    <div class="row g-3 mb-4">
-                        {% if job.salary %}
-                        <div class="col-md-4">
-                            <div class="card bg-light border-0">
-                                <div class="card-body py-2">
-                                    <small class="text-muted">薪资范围</small>
-                                    <p class="text-primary fw-bold mb-0">{{ job.salary }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        {% endif %}
                         {% if job.location %}
-                        <div class="col-md-4">
-                            <div class="card bg-light border-0">
-                                <div class="card-body py-2">
-                                    <small class="text-muted">工作地点</small>
-                                    <p class="fw-bold mb-0"><i class="bi bi-geo-alt"></i> {{ job.location }}</p>
-                                </div>
+                        <div class="job-stat-item">
+                            <p class="job-stat-label">工作地点</p>
+                            <p class="job-stat-value">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                {{ job.location }}
+                            </p>
+                        </div>
+                        {% endif %}
+                        <div class="job-stat-item">
+                            <p class="job-stat-label">发布时间</p>
+                            <p class="job-stat-value">
+                                <i class="bi bi-calendar-check"></i>
+                                {{ job.created_at.strftime('%Y-%m-%d') }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if job.description %}
+                <div class="job-section-card">
+                    <div class="job-section-header">
+                        <h5 class="job-section-title">
+                            <i class="bi bi-file-text-fill"></i>
+                            职位描述
+                        </h5>
+                    </div>
+                    <div class="job-section-body">
+                        <p class="job-content">{{ job.description }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if job.requirements %}
+                <div class="job-section-card">
+                    <div class="job-section-header">
+                        <h5 class="job-section-title">
+                            <i class="bi bi-check-circle-fill"></i>
+                            任职要求
+                        </h5>
+                    </div>
+                    <div class="job-section-body">
+                        <p class="job-content">{{ job.requirements }}</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="apply-card sticky-lg-top" style="top: 2rem;">
+                    <div class="apply-card-header">
+                        <h5 class="apply-card-title">
+                            <i class="bi bi-send-fill"></i>
+                            一键投递简历
+                        </h5>
+                    </div>
+                    
+                    <div class="apply-card-body">
+                        {% if not mail_configured %}
+                        <div class="alert-config">
+                            <h6 class="alert-config-title">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                邮件服务未配置
+                            </h6>
+                            <p class="alert-config-content">
+                                请配置环境变量后才能使用一键投递功能。
+                            </p>
+                            <div class="alert-config-code">
+                                MAIL_SERVER=smtp.qq.com<br>
+                                MAIL_PORT=465<br>
+                                MAIL_USERNAME=your_email@qq.com<br>
+                                MAIL_PASSWORD=your_authorization_code
                             </div>
                         </div>
                         {% endif %}
-                        <div class="col-md-4">
-                            <div class="card bg-light border-0">
-                                <div class="card-body py-2">
-                                    <small class="text-muted">发布时间</small>
-                                    <p class="fw-bold mb-0">{{ job.created_at.strftime('%Y-%m-%d') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {% if job.keywords %}
-                    <div class="mb-4">
-                        <h6>关键词</h6>
-                        {% for keyword in job.keywords.split(',') %}
-                        <span class="badge bg-light text-dark me-1 mb-1">{{ keyword.strip() }}</span>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-file-text"></i> 职位描述</h5>
-                </div>
-                <div class="card-body">
-                    <p style="white-space: pre-line;">{{ job.description }}</p>
-                </div>
-            </div>
-
-            {% if job.requirements %}
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-check-circle"></i> 任职要求</h5>
-                </div>
-                <div class="card-body">
-                    <p style="white-space: pre-line;">{{ job.requirements }}</p>
-                </div>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm sticky-top" style="top: 80px;">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">联系方式</h5>
-                    {% if job.contact_email %}
-                    <p class="mb-2">
-                        <i class="bi bi-envelope text-primary"></i>
-                        <a href="mailto:{{ job.contact_email }}">{{ job.contact_email }}</a>
-                    </p>
-                    {% else %}
-                    <p class="text-muted mb-0">暂无联系方式</p>
-                    {% endif %}
-
-                    <hr>
-
-                    <div class="d-grid gap-2">
+                        
                         {% if current_user.is_authenticated %}
-                        <a href="{{ url_for('resumes') }}" class="btn btn-primary">
-                            <i class="bi bi-file-earmark-text"></i> 用我的简历投递
-                        </a>
-                        <a href="{{ url_for('create_resume') }}" class="btn btn-outline-primary">
-                            <i class="bi bi-plus-circle"></i> 创建新简历
-                        </a>
+                        
+                        {% if job.contact_email %}
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-envelope-fill"></i>
+                                投递邮箱
+                            </label>
+                            <input type="email" class="form-control" value="{{ job.contact_email }}" disabled style="background: var(--gray-50);">
+                            <input type="hidden" id="contact_email" value="{{ job.contact_email }}">
+                        </div>
                         {% else %}
-                        <a href="{{ url_for('login') }}" class="btn btn-primary">
-                            <i class="bi bi-box-arrow-in-right"></i> 登录后投递
-                        </a>
-                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
-                            <i class="bi bi-person-plus"></i> 免费注册
-                        </a>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-envelope-fill"></i>
+                                投递邮箱 <span class="required">*</span>
+                            </label>
+                            <input type="email" class="form-control" id="to_email" name="to_email" 
+                                   placeholder="请输入企业HR邮箱" required>
+                        </div>
                         {% endif %}
-                    </div>
-
-                    <hr>
-
-                    <div class="text-center">
-                        <small class="text-muted">
-                            为这个职位准备一份专业简历？
-                        </small>
-                        <p class="mt-2">
-                            <a href="{{ url_for('index') }}" class="text-decoration-none">
-                                使用我们的简历定制系统 →
+                        
+                        {% if user_resumes and user_resumes|length > 0 %}
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-file-earmark-text-fill"></i>
+                                选择简历 <span class="required">*</span>
+                            </label>
+                            <select class="form-select" id="resume_id" name="resume_id" required>
+                                <option value="">请选择要投递的简历</option>
+                                {% for resume in user_resumes %}
+                                <option value="{{ resume.id }}">
+                                    {{ resume.title }} (v{{ resume.version }}) - {{ resume.updated_at.strftime('%Y-%m-%d') }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-chat-left-text-fill"></i>
+                                邮件主题
+                            </label>
+                            <input type="text" class="form-control" id="subject" name="subject" 
+                                   value="简历投递 - {{ current_user.username }} - {{ job.title }}">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-file-earmark-richtext-fill"></i>
+                                求职信 (可选)
+                            </label>
+                            <textarea class="form-control form-textarea" id="cover_letter" name="cover_letter"
+                                      placeholder="简单介绍一下您的经历和应聘优势..."></textarea>
+                        </div>
+                        
+                        <button type="button" class="btn-apply" id="btnApply" 
+                                {% if not mail_configured or not job.contact_email %}disabled{% endif %}>
+                            <i class="bi bi-send-fill"></i>
+                            <span id="btnText">一键发送简历</span>
+                        </button>
+                        {% else %}
+                        <div class="no-resume-hint">
+                            <p><i class="bi bi-info-circle-fill"></i> 您还没有创建简历</p>
+                            <a href="{{ url_for('create_resume') }}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus-circle"></i> 创建简历
                             </a>
-                        </p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="divider"></div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('resumes') }}" class="btn btn-outline-success">
+                                <i class="bi bi-file-earmark-text"></i> 管理我的简历
+                            </a>
+                            <a href="{{ url_for('create_resume') }}" class="btn btn-outline-primary">
+                                <i class="bi bi-plus-circle"></i> 创建新简历
+                            </a>
+                        </div>
+                        
+                        {% else %}
+                        
+                        <div class="text-center py-3">
+                            <i class="bi bi-person-lock" style="font-size: 3rem; color: var(--gray-400); margin-bottom: 1rem;"></i>
+                            <p style="color: var(--gray-600); margin-bottom: 1.5rem;">请登录后使用一键投递功能</p>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('login') }}" class="btn btn-success">
+                                    <i class="bi bi-box-arrow-in-right"></i> 登录后投递
+                                </a>
+                                <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-person-plus"></i> 免费注册
+                                </a>
+                            </div>
+                        </div>
+                        
+                        {% endif %}
+                        
+                        <div class="tips-section">
+                            <h6 class="tips-title">
+                                <i class="bi bi-lightbulb-fill"></i>
+                                投递提示
+                            </h6>
+                            <ul class="tips-list">
+                                <li>
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    确保简历信息完整准确
+                                </li>
+                                <li>
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    根据职位要求调整简历内容
+                                </li>
+                                <li>
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    使用专业的简历模板
+                                </li>
+                                <li>
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    简历将以PDF格式作为附件发送
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="card shadow-sm mt-4">
-                <div class="card-body">
-                    <h6 class="card-title mb-3"><i class="bi bi-info-circle"></i> 提示</h6>
-                    <ul class="list-unstyled small text-muted">
-                        <li class="mb-2">• 确保您的简历信息完整准确</li>
-                        <li class="mb-2">• 根据职位要求调整简历内容</li>
-                        <li class="mb-2">• 使用专业的简历模板</li>
-                        <li>• 导出PDF格式以便投递</li>
-                    </ul>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const btnApply = document.getElementById('btnApply');
+    const btnText = document.getElementById('btnText');
+    
+    if (btnApply) {
+        btnApply.addEventListener('click', function() {
+            const resumeId = document.getElementById('resume_id').value;
+            let toEmail = document.getElementById('contact_email') ? document.getElementById('contact_email').value : document.getElementById('to_email').value;
+            const subject = document.getElementById('subject').value;
+            const coverLetter = document.getElementById('cover_letter').value;
+            const jobId = {{ job.id }};
+            
+            if (!resumeId) {
+                alert('请选择要投递的简历！');
+                return;
+            }
+            
+            if (!toEmail) {
+                alert('请输入投递邮箱！');
+                return;
+            }
+            
+            btnApply.disabled = true;
+            btnText.textContent = '发送中...';
+            
+            const formData = new FormData();
+            formData.append('resume_id', resumeId);
+            formData.append('to_email', toEmail);
+            formData.append('subject', subject);
+            formData.append('cover_letter', coverLetter);
+            
+            fetch(`/job/${jobId}/apply`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('简历投递成功！邮件已发送到 ' + toEmail);
+                    btnText.textContent = '发送成功';
+                } else {
+                    alert('投递失败：' + (data.message || '未知错误'));
+                    btnApply.disabled = false;
+                    btnText.textContent = '一键发送简历';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('投递失败，请稍后重试');
+                btnApply.disabled = false;
+                btnText.textContent = '一键发送简历';
+            });
+        });
+    }
+});
+</script>
 {% endblock %}
