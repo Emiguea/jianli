@@ -4,6 +4,7 @@ from werkzeug.security import generate_password_hash
 from datetime import datetime
 from config import Config
 from extensions import db, login_manager, mail
+import re
 import json
 import os
 import io
@@ -162,19 +163,44 @@ def logout():
     flash('已退出登录。', 'info')
     return redirect(url_for('index'))
 
+EMAIL_REGEX = re.compile(
+    r'^[a-zA-Z0-9.!#$%&\'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$'
+)
+
+def is_valid_email(email):
+    if not email or len(email) > 120:
+        return False
+    return EMAIL_REGEX.match(email) is not None
+
 @app.route('/profile', methods=['GET', 'POST'])
 @login_required
 def profile():
     if request.method == 'POST':
-        email = request.form.get('email')
-        if email and email != current_user.email:
-            if User.query.filter_by(email=email).first():
-                flash('邮箱已被使用！', 'danger')
+        email = request.form.get('email', '').strip()
+        
+        if email:
+            if not is_valid_email(email):
+                flash('请输入有效的邮箱地址！', 'danger')
                 return redirect(url_for('profile'))
-            current_user.email = email
+            
+            if email != current_user.email:
+                if User.query.filter_by(email=email).first():
+                    flash('邮箱已被使用！', 'danger')
+                    return redirect(url_for('profile'))
+                current_user.email = email
 
-        new_password = request.form.get('new_password')
+        new_password = request.form.get('new_password', '')
+        confirm_new_password = request.form.get('confirm_new_password', '')
+        
         if new_password:
+            if len(new_password) < 6:
+                flash('密码长度至少为6位！', 'danger')
+                return redirect(url_for('profile'))
+            
+            if new_password != confirm_new_password:
+                flash('两次输入的密码不一致！', 'danger')
+                return redirect(url_for('profile'))
+            
             current_user.set_password(new_password)
             flash('密码已更新！', 'success')
 

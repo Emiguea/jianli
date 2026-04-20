@@ -356,6 +356,40 @@
             width: 100%;
         }
     }
+    
+    .field-error {
+        border-color: var(--danger-500) !important;
+    }
+    
+    .field-error:focus {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+    }
+    
+    .error-message {
+        color: var(--danger-600);
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+        display: none;
+    }
+    
+    .error-message.show {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.35rem;
+    }
+    
+    .error-message i {
+        margin-top: 0.1rem;
+        flex-shrink: 0;
+    }
+    
+    .field-success {
+        border-color: var(--success-500) !important;
+    }
+    
+    .field-success:focus {
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+    }
 </style>
 {% endblock %}
 
@@ -379,8 +413,8 @@
                         <div class="avatar-large">
                             <i class="bi bi-person-fill"></i>
                         </div>
-                        <h4 class="profile-name">{{ current_user.username }}</h4>
-                        <p class="profile-email">{{ current_user.email }}</p>
+                        <h4 class="profile-name">{{ current_user.username | e }}</h4>
+                        <p class="profile-email">{{ current_user.email | e }}</p>
                         <p class="profile-since">
                             <i class="bi bi-calendar-check"></i> 
                             注册于 {{ current_user.created_at.strftime('%Y年%m月%d日') }}
@@ -438,7 +472,7 @@
                         </h5>
                     </div>
                     
-                    <form method="POST">
+                    <form id="profileForm" method="POST" novalidate>
                         <div class="form-card-body">
                             <div class="form-section">
                                 <div class="form-section-header">
@@ -459,14 +493,19 @@
                                                 <i class="bi bi-lock-fill"></i> 不可修改
                                             </span>
                                         </label>
-                                        <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                                        <input type="text" class="form-control" value="{{ current_user.username | e }}" disabled>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">邮箱地址</label>
+                                        <label class="form-label" for="email">邮箱地址</label>
                                         <div class="input-wrapper">
                                             <input type="email" class="form-control" id="email" name="email" 
-                                                   value="{{ current_user.email }}"
-                                                   placeholder="请输入您的邮箱地址">
+                                                   value="{{ current_user.email | e }}"
+                                                   placeholder="请输入您的邮箱地址"
+                                                   required>
+                                        </div>
+                                        <div class="error-message" id="emailError">
+                                            <i class="bi bi-exclamation-circle-fill"></i>
+                                            <span>请输入有效的邮箱地址</span>
                                         </div>
                                     </div>
                                 </div>
@@ -492,14 +531,24 @@
                                 
                                 <div class="row g-3 mt-2">
                                     <div class="col-md-6">
-                                        <label class="form-label">新密码</label>
+                                        <label class="form-label" for="new_password">新密码</label>
                                         <input type="password" class="form-control" id="new_password" name="new_password" 
-                                               placeholder="请输入新密码（至少6位）">
+                                               placeholder="请输入新密码（至少6位）"
+                                               autocomplete="new-password">
+                                        <div class="error-message" id="passwordError">
+                                            <i class="bi bi-exclamation-circle-fill"></i>
+                                            <span>密码长度至少为6位</span>
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">确认新密码</label>
-                                        <input type="password" class="form-control" name="confirm_new_password" 
-                                               placeholder="请再次输入新密码">
+                                        <label class="form-label" for="confirm_new_password">确认新密码</label>
+                                        <input type="password" class="form-control" id="confirm_new_password" name="confirm_new_password" 
+                                               placeholder="请再次输入新密码"
+                                               autocomplete="new-password">
+                                        <div class="error-message" id="confirmPasswordError">
+                                            <i class="bi bi-exclamation-circle-fill"></i>
+                                            <span>两次输入的密码不一致</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -509,7 +558,7 @@
                             <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-cancel">
                                 <i class="bi bi-x"></i> 取消
                             </a>
-                            <button type="submit" class="btn btn-primary btn-save">
+                            <button type="submit" class="btn btn-primary btn-save" id="submitBtn">
                                 <i class="bi bi-check2"></i> 保存修改
                             </button>
                         </div>
@@ -519,4 +568,149 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('profileForm');
+    const emailInput = document.getElementById('email');
+    const newPasswordInput = document.getElementById('new_password');
+    const confirmPasswordInput = document.getElementById('confirm_new_password');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const confirmPasswordError = document.getElementById('confirmPasswordError');
+    
+    const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+    
+    function validateEmail() {
+        const email = emailInput.value.trim();
+        
+        if (!email) {
+            emailInput.classList.remove('field-error', 'field-success');
+            emailError.classList.remove('show');
+            return true;
+        }
+        
+        if (!emailRegex.test(email) || email.length > 120) {
+            emailInput.classList.add('field-error');
+            emailInput.classList.remove('field-success');
+            emailError.classList.add('show');
+            return false;
+        }
+        
+        emailInput.classList.remove('field-error');
+        emailInput.classList.add('field-success');
+        emailError.classList.remove('show');
+        return true;
+    }
+    
+    function validatePassword() {
+        const password = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        let isValid = true;
+        
+        if (password) {
+            if (password.length < 6) {
+                newPasswordInput.classList.add('field-error');
+                newPasswordInput.classList.remove('field-success');
+                passwordError.classList.add('show');
+                isValid = false;
+            } else {
+                newPasswordInput.classList.remove('field-error');
+                newPasswordInput.classList.add('field-success');
+                passwordError.classList.remove('show');
+            }
+            
+            if (confirmPassword && password !== confirmPassword) {
+                confirmPasswordInput.classList.add('field-error');
+                confirmPasswordInput.classList.remove('field-success');
+                confirmPasswordError.classList.add('show');
+                isValid = false;
+            } else if (confirmPassword) {
+                confirmPasswordInput.classList.remove('field-error');
+                confirmPasswordInput.classList.add('field-success');
+                confirmPasswordError.classList.remove('show');
+            }
+        } else {
+            newPasswordInput.classList.remove('field-error', 'field-success');
+            passwordError.classList.remove('show');
+            confirmPasswordInput.classList.remove('field-error', 'field-success');
+            confirmPasswordError.classList.remove('show');
+        }
+        
+        return isValid;
+    }
+    
+    function validateConfirmPassword() {
+        const password = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (!confirmPassword && !password) {
+            confirmPasswordInput.classList.remove('field-error', 'field-success');
+            confirmPasswordError.classList.remove('show');
+            return true;
+        }
+        
+        if (password && confirmPassword && password !== confirmPassword) {
+            confirmPasswordInput.classList.add('field-error');
+            confirmPasswordInput.classList.remove('field-success');
+            confirmPasswordError.classList.add('show');
+            return false;
+        }
+        
+        if (confirmPassword && password === confirmPassword) {
+            confirmPasswordInput.classList.remove('field-error');
+            confirmPasswordInput.classList.add('field-success');
+            confirmPasswordError.classList.remove('show');
+            return true;
+        }
+        
+        return true;
+    }
+    
+    function validateAll() {
+        const emailValid = validateEmail();
+        const passwordValid = validatePassword();
+        return emailValid && passwordValid;
+    }
+    
+    emailInput.addEventListener('blur', validateEmail);
+    emailInput.addEventListener('input', function() {
+        if (emailInput.classList.contains('field-error')) {
+            validateEmail();
+        }
+    });
+    
+    newPasswordInput.addEventListener('blur', validatePassword);
+    newPasswordInput.addEventListener('input', function() {
+        if (newPasswordInput.classList.contains('field-error')) {
+            validatePassword();
+        }
+        if (confirmPasswordInput.value) {
+            validateConfirmPassword();
+        }
+    });
+    
+    confirmPasswordInput.addEventListener('blur', validateConfirmPassword);
+    confirmPasswordInput.addEventListener('input', function() {
+        if (confirmPasswordInput.classList.contains('field-error')) {
+            validateConfirmPassword();
+        }
+    });
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (validateAll()) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> 保存中...';
+            form.submit();
+        }
+    });
+});
+</script>
 {% endblock %}
