@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}招聘信息 - 简历定制系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header-section {
+        background: linear-gradient(135deg, var(--success-600) 0%, var(--success-800) 100%);
+        color: white;
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .page-header-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    
+    .page-header-section .container {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .page-title {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .page-title i {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem;
+        border-radius: 12px;
+    }
+    
+    .page-subtitle {
+        opacity: 0.85;
+        margin-bottom: 0;
+    }
+    
+    .content-section {
+        padding: 2rem 0;
+    }
+    
+    .search-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.03);
+        margin-bottom: 1.5rem;
+    }
+    
+    .search-wrapper {
+        display: flex;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .search-input-wrapper {
+        flex: 1;
+        position: relative;
+    }
+    
+    .search-input-wrapper i {
+        position: absolute;
+        left: 1.25rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--gray-400);
+        font-size: 1.1rem;
+    }
+    
+    .search-input-wrapper .form-control {
+        padding-left: 3.5rem;
+        border: 1.5px solid var(--gray-300);
+        border-radius: 12px;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+        background: var(--gray-50);
+        transition: all 0.2s ease;
+    }
+    
+    .search-input-wrapper .form-control:focus {
+        border-color: var(--success-500);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    
+    .btn-search {
+        padding: 0.85rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--success-500), var(--success-600));
+        border: none;
+    }
+    
+    .btn-search:hover {
+        background: linear-gradient(135deg, var(--success-600), var(--success-700));
+    }
+    
+    .section-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .toolbar-left .badge-count {
+        background: var(--success-100);
+        color: var(--success-700);
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+    
+    .job-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px rgba(0,0,0,0.03);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid transparent;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .job-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08), 0 6px 10px rgba(0,0,0,0.04);
+        border-color: var(--success-200);
+    }
+    
+    .job-card-header {
+        padding: 1.25rem 1.25rem 0.75rem;
+        border-bottom: 1px dashed var(--gray-200);
+    }
+    
+    .job-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.75rem;
+    }
+    
+    .job-title {
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--gray-800);
+        margin: 0;
+    }
+    
+    .job-type-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    
+    .job-type-badge.full-time {
+        background: linear-gradient(135deg, var(--success-100), var(--success-200));
+        color: var(--success-700);
+    }
+    
+    .job-type-badge.part-time {
+        background: linear-gradient(135deg, var(--warning-100), var(--warning-200));
+        color: var(--warning-700);
+    }
+    
+    .job-type-badge.internship {
+        background: linear-gradient(135deg, var(--purple-100), var(--purple-200));
+        color: var(--purple-700);
+    }
+    
+    .job-type-badge.remote {
+        background: linear-gradient(135deg, var(--teal-100), var(--teal-200));
+        color: var(--teal-700);
+    }
+    
+    .job-type-badge.default {
+        background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+        color: var(--primary-700);
+    }
+    
+    .salary-badge {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+        padding: 0.4rem 0.85rem;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    
+    .salary-badge i {
+        font-size: 1rem;
+    }
+    
+    .job-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+        color: var(--gray-500);
+        font-size: 0.85rem;
+    }
+    
+    .job-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    
+    .job-meta-item i {
+        color: var(--gray-400);
+    }
+    
+    .job-card-body {
+        padding: 1rem 1.25rem;
+        flex: 1;
+    }
+    
+    .job-description {
+        color: var(--gray-600);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .keywords-container {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    
+    .keyword-tag {
+        background: var(--gray-100);
+        color: var(--gray-600);
+        padding: 0.25rem 0.65rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .keyword-tag:hover {
+        background: var(--primary-100);
+        color: var(--primary-700);
+    }
+    
+    .job-card-footer {
+        padding: 0.85rem 1.25rem 1.25rem;
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-100);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .job-date {
+        color: var(--gray-500);
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    
+    .job-date i {
+        color: var(--gray-400);
+    }
+    
+    .btn-view-detail {
+        padding: 0.55rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        background: var(--success-50);
+        color: var(--success-600);
+        border: 1.5px solid var(--success-200);
+        transition: all 0.2s ease;
+    }
+    
+    .btn-view-detail:hover {
+        background: var(--success-100);
+        color: var(--success-700);
+        border-color: var(--success-300);
+        text-decoration: none;
+    }
+    
+    .empty-state {
+        background: white;
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, var(--success-50), var(--success-100));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+    
+    .empty-state-icon i {
+        font-size: 3rem;
+        color: var(--success-500);
+    }
+    
+    .empty-state h3 {
+        font-weight: 700;
+        color: var(--gray-800);
+        margin-bottom: 0.75rem;
+    }
+    
+    .empty-state p {
+        color: var(--gray-500);
+        margin-bottom: 1.5rem;
+    }
+    
+    @media (max-width: 768px) {
+        .page-header-section {
+            padding: 2rem 0;
+        }
+        
+        .search-wrapper {
+            flex-direction: column;
+        }
+        
+        .btn-search {
+            width: 100%;
+        }
+        
+        .section-toolbar {
+            flex-direction: column;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-section">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h2 class="page-title">
+                    <i class="bi bi-briefcase"></i>
+                    招聘信息
+                </h2>
+                <p class="page-subtitle">浏览最新招聘职位，为您的职业发展寻找机会</p>
+            </div>
+            {% if current_user.is_authenticated %}
+            <div>
+                <a href="{{ url_for('post_job') }}" class="btn btn-light">
+                    <i class="bi bi-plus-circle"></i> 发布职位
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="container">
+        <div class="search-card">
+            <form method="GET" action="{{ url_for('jobs') }}" class="search-wrapper">
+                <div class="search-input-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input type="text" class="form-control" name="keyword" 
+                           placeholder="搜索职位名称、公司名称、关键词..." 
+                           value="{{ keyword if keyword else '' }}">
+                </div>
+                <button type="submit" class="btn btn-success btn-search">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+            </form>
+        </div>
+        
+        {% if pagination.items %}
+        <div class="section-toolbar">
+            <div class="toolbar-left">
+                <i class="bi bi-list-check text-success"></i>
+                <span class="text-muted">
+                    {% if keyword %}
+                    搜索结果
+                    {% else %}
+                    全部职位
+                    {% endif %}
+                </span>
+                <span class="badge-count">共 {{ pagination.total }} 个</span>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for job in pagination.items %}
+            <div class="col-md-6">
+                <div class="job-card">
+                    <div class="job-card-header">
+                        <div class="job-title-row">
+                            <h5 class="job-title">{{ job.title }}</h5>
+                            {% set job_type_lower = job.job_type|lower if job.job_type else '' %}
+                            <span class="job-type-badge {% if '全职' in job_type_lower or 'full' in job_type_lower %}full-time{% elif '兼职' in job_type_lower or 'part' in job_type_lower %}part-time{% elif '实习' in job_type_lower or 'intern' in job_type_lower %}internship{% elif '远程' in job_type_lower or 'remote' in job_type_lower %}remote{% else %}default{% endif %}">
+                                {{ job.job_type if job.job_type else '全职' }}
+                            </span>
+                        </div>
+                        
+                        {% if job.salary %}
+                        <div class="salary-badge">
+                            <i class="bi bi-cash-stack"></i>
+                            {{ job.salary }}
+                        </div>
+                        {% else %}
+                        <div class="salary-badge" style="background: var(--gray-100); color: var(--gray-600);">
+                            <i class="bi bi-cash-stack"></i>
+                            薪资面议
+                        </div>
+                        {% endif %}
+                        
+                        <div class="job-meta">
+                            <span class="job-meta-item">
+                                <i class="bi bi-building"></i>
+                                {{ job.company }}
+                            </span>
+                            {% if job.location %}
+                            <span class="job-meta-item">
+                                <i class="bi bi-geo-alt"></i>
+                                {{ job.location }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="job-card-body">
+                        {% if job.description %}
+                        <p class="job-description">{{ job.description }}</p>
+                        {% endif %}
+                        
+                        {% if job.keywords %}
+                        <div class="keywords-container">
+                            {% for keyword in job.keywords.split(',')[:4] %}
+                            <span class="keyword-tag">{{ keyword.strip() }}</span>
+                            {% endfor %}
+                            {% if job.keywords.split(',')|length > 4 %}
+                            <span class="keyword-tag">+{{ job.keywords.split(',')|length - 4 }}</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="job-card-footer">
+                        <span class="job-date">
+                            <i class="bi bi-clock"></i>
+                            发布于 {{ job.created_at.strftime('%Y-%m-%d') }}
+                        </span>
+                        <a href="{{ url_for('job_detail', job_id=job.id) }}" class="btn-view-detail">
+                            查看详情 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('jobs', page=pagination.prev_num, keyword=keyword) }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                    {% if page_num %}
+                        {% if page_num == pagination.page %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('jobs', page=page_num, keyword=keyword) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('jobs', page=pagination.next_num, keyword=keyword) }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <h3>暂无职位</h3>
+            <p>
+                {% if keyword %}
+                没有找到与 "<strong class="text-success">{{ keyword }}</strong>" 相关的职位，请尝试其他关键词。
+                {% else %}
+                暂无招聘信息。
+                {% endif %}
+            </p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('post_job') }}" class="btn btn-success btn-lg">
+                <i class="bi bi-plus-circle"></i> 发布第一个职位
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
