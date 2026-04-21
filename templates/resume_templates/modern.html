@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ resume.title }}</title>
+    <title>{{ resume.title | e }}</title>
     <style>
         * {
             margin: 0;
@@ -189,14 +189,14 @@
         <div class="sidebar">
             <div class="photo">
                 {% if personal_info.get('name') %}
-                    {{ personal_info.get('name')[0] }}
+                    {{ personal_info.get('name')[0] | e }}
                 {% else %}
                     姓
                 {% endif %}
             </div>
-            <h1>{{ personal_info.get('name', '姓名') }}</h1>
+            <h1>{{ personal_info.get('name', '姓名') | e }}</h1>
             {% if personal_info.get('title') %}
-            <div class="title">{{ personal_info.get('title') }}</div>
+            <div class="title">{{ personal_info.get('title') | e }}</div>
             {% endif %}
 
             <div class="sidebar-section">
@@ -204,19 +204,19 @@
                 {% if personal_info.get('phone') %}
                 <div class="contact-item">
                     <i>📞</i>
-                    <span>{{ personal_info.get('phone') }}</span>
+                    <span>{{ personal_info.get('phone') | e }}</span>
                 </div>
                 {% endif %}
                 {% if personal_info.get('email') %}
                 <div class="contact-item">
                     <i>📧</i>
-                    <span>{{ personal_info.get('email') }}</span>
+                    <span>{{ personal_info.get('email') | e }}</span>
                 </div>
                 {% endif %}
                 {% if personal_info.get('address') %}
                 <div class="contact-item">
                     <i>📍</i>
-                    <span>{{ personal_info.get('address') }}</span>
+                    <span>{{ personal_info.get('address') | e }}</span>
                 </div>
                 {% endif %}
             </div>
@@ -226,7 +226,7 @@
                 <div class="sidebar-section-title">技能特长</div>
                 {% for skill in skills[:10] %}
                 <div class="skill-item">
-                    <div class="skill-name">{{ skill }}</div>
+                    <div class="skill-name">{{ skill | e }}</div>
                     <div class="skill-bar">
                         <div class="skill-progress" style="width: {{ 60 + loop.index * 4 }}%"></div>
                     </div>
@@ -240,8 +240,8 @@
                 <div class="sidebar-section-title">语言能力</div>
                 {% for lang in languages %}
                 <div class="language-item">
-                    <strong>{{ lang.get('name', '') }}</strong>
-                    <span style="opacity: 0.8;"> - {{ lang.get('level', '') }}</span>
+                    <strong>{{ lang.get('name', '') | e }}</strong>
+                    <span style="opacity: 0.8;"> - {{ lang.get('level', '') | e }}</span>
                 </div>
                 {% endfor %}
             </div>
@@ -252,7 +252,7 @@
             {% if personal_info.get('summary') %}
             <div class="main-section">
                 <div class="main-section-title">个人简介</div>
-                <p class="summary">{{ personal_info.get('summary') }}</p>
+                <p class="summary">{{ personal_info.get('summary') | e }}</p>
             </div>
             {% endif %}
 
@@ -263,17 +263,17 @@
                 <div class="item">
                     <div class="item-header">
                         <div>
-                            <span class="item-title">{{ exp.get('company', '公司名称') }}</span>
+                            <span class="item-title">{{ exp.get('company', '公司名称') | e }}</span>
                             {% if exp.get('title') %}
-                            <span class="item-subtitle"> | {{ exp.get('title') }}</span>
+                            <span class="item-subtitle"> | {{ exp.get('title') | e }}</span>
                             {% endif %}
                         </div>
                         <span class="item-date">
-                            {{ exp.get('start_date', '') }} - {{ exp.get('end_date', '至今') }}
+                            {{ exp.get('start_date', '') | e }} - {{ exp.get('end_date', '至今') | e }}
                         </span>
                     </div>
                     {% if exp.get('description') %}
-                    <div class="item-content">{{ exp.get('description') | replace('\n', '<br>') }}</div>
+                    <div class="item-content">{{ exp.get('description') | safe_nl2br }}</div>
                     {% endif %}
                 </div>
                 {% endfor %}
@@ -287,17 +287,17 @@
                 <div class="item">
                     <div class="item-header">
                         <div>
-                            <span class="item-title">{{ proj.get('name', '项目名称') }}</span>
+                            <span class="item-title">{{ proj.get('name', '项目名称') | e }}</span>
                             {% if proj.get('role') %}
-                            <span class="item-subtitle"> | {{ proj.get('role') }}</span>
+                            <span class="item-subtitle"> | {{ proj.get('role') | e }}</span>
                             {% endif %}
                         </div>
                         <span class="item-date">
-                            {{ proj.get('start_date', '') }} - {{ proj.get('end_date', '至今') }}
+                            {{ proj.get('start_date', '') | e }} - {{ proj.get('end_date', '至今') | e }}
                         </span>
                     </div>
                     {% if proj.get('description') %}
-                    <div class="item-content">{{ proj.get('description') | replace('\n', '<br>') }}</div>
+                    <div class="item-content">{{ proj.get('description') | safe_nl2br }}</div>
                     {% endif %}
                 </div>
                 {% endfor %}
@@ -311,20 +311,20 @@
                 <div class="item">
                     <div class="item-header">
                         <div>
-                            <span class="item-title">{{ edu.get('school', '学校名称') }}</span>
+                            <span class="item-title">{{ edu.get('school', '学校名称') | e }}</span>
                             {% if edu.get('major') %}
-                            <span class="item-subtitle"> | {{ edu.get('major') }}</span>
+                            <span class="item-subtitle"> | {{ edu.get('major') | e }}</span>
                             {% endif %}
                         </div>
                         <span class="item-date">
-                            {{ edu.get('start_date', '') }} - {{ edu.get('end_date', '') }}
+                            {{ edu.get('start_date', '') | e }} - {{ edu.get('end_date', '') | e }}
                         </span>
                     </div>
                     {% if edu.get('degree') %}
-                    <div class="item-subtitle">{{ edu.get('degree') }}</div>
+                    <div class="item-subtitle">{{ edu.get('degree') | e }}</div>
                     {% endif %}
                     {% if edu.get('description') %}
-                    <div class="item-content">{{ edu.get('description') | replace('\n', '<br>') }}</div>
+                    <div class="item-content">{{ edu.get('description') | safe_nl2br }}</div>
                     {% endif %}
                 </div>
                 {% endfor %}
@@ -337,11 +337,11 @@
                 {% for cert in certifications %}
                 <div class="item">
                     <div class="item-header">
-                        <span class="item-title">{{ cert.get('name', '证书名称') }}</span>
-                        <span class="item-date">{{ cert.get('date', '') }}</span>
+                        <span class="item-title">{{ cert.get('name', '证书名称') | e }}</span>
+                        <span class="item-date">{{ cert.get('date', '') | e }}</span>
                     </div>
                     {% if cert.get('issuer') %}
-                    <div class="item-subtitle">颁发机构：{{ cert.get('issuer') }}</div>
+                    <div class="item-subtitle">颁发机构：{{ cert.get('issuer') | e }}</div>
                     {% endif %}
                 </div>
                 {% endfor %}

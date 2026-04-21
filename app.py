@@ -41,6 +41,23 @@ def create_app():
     login_manager.login_message = '请先登录以访问此页面。'
     
     mail.init_app(app)
+    
+    @app.template_filter('safe_nl2br')
+    def safe_nl2br(value):
+        if value is None:
+            return ''
+        from markupsafe import Markup, escape
+        escaped = escape(str(value))
+        result = escaped.replace('\n', Markup('<br>'))
+        return result
+    
+    @app.template_filter('json_safe')
+    def json_safe(value):
+        if value is None:
+            return 'null'
+        import json
+        from markupsafe import Markup
+        return Markup(json.dumps(value, ensure_ascii=False))
 
     with app.app_context():
         from models import User, Template, Resume, Job, Application
